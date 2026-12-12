@@ -366,7 +366,8 @@ function flowModel(){
   const vn={},vedges=[],vord={};let scope;
   if(gScope==='all'||P[gScope]){
     const ps=gScope==='all'?B.pillars:[P[gScope]],pset=new Set(ps.map(p=>p.id));
-    scope=new Set(Object.values(C).filter(c=>pass(c.id)&&c.pillars.some(x=>pset.has(x))).map(c=>c.id));
+    // 全书也包括直接表述论点、题外话和未归属支柱的命题;它们不应被暗中筛掉。
+    scope=new Set(Object.values(C).filter(c=>pass(c.id)&&(gScope==='all'||c.pillars.some(x=>pset.has(x)))).map(c=>c.id));
     if(gScope==='all')vn['@thesis']={kind:'thesis',text:B.thesis},vord['@thesis']=-1000;
     ps.forEach((p,i)=>{vn['@'+p.id]={kind:'pillar',pid:p.id,text:p.title,sub:p.statement,dep:p.depends_on};vord['@'+p.id]=-500+i;
       if(gScope==='all')vedges.push({p:'@thesis',c:'@'+p.id})});

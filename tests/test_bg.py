@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -324,14 +326,20 @@ class TestAuditAndBuild(unittest.TestCase):
             vp.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
             iss, ctx = w.check(final=True)
             self.assertTrue(has(iss.errors, "c02-k6", "misattributed"))
-            # 修改该条后,校验识别为"已修正"
+            # 修改不等于修正；必须重新核查，确认通过后才能计入“经修正”。
             w.edit("notes/c02.json", lambda d: claim(d, "c02-k6").update(text="一种流行说法主张,只要足够热爱工作,人就不会因劳累而生厌。"))
+            iss, ctx = w.check(final=True)
+            self.assertTrue(has(iss.errors, "c02-k6", "复核"))
+            self.assertEqual(ctx["audit"]["fixed"], 0)
+            _, vp, pending = packets.audit_packet(src)
+            self.assertEqual(pending, 1)
+            self.assertTrue(w.check(final=True)[0].errors)
+            v = json.loads(vp.read_text(encoding="utf-8"))
+            next(x for x in v if x["id"] == "c02-k6").update(verdict="ok")
+            vp.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
             iss, ctx = w.check(final=True)
             self.assertEqual(iss.errors, [])
             self.assertEqual(ctx["audit"]["fixed"], 1)
-            # 复核包只含改过的那条
-            _, vp, pending = packets.audit_packet(src)
-            self.assertEqual(pending, 1)
 
     def test_build_contains_no_source_text(self):
         with Work() as w:
@@ -362,6 +370,230 @@ class TestAuditAndBuild(unittest.TestCase):
             self.assertIn("透支模型", packets.context(src, "c04"))
             self.assertNotIn("c04-k1", packets.context(src, "c02").split("## 本章")[0].replace("c04《", ""))
             self.assertIn("[c02-p001]", packets.skim(src))
+
+
+class TestReviewRegressions(unittest.TestCase):
+    """通过实际命令复现 PR #1 审查中的误放行、丢数据和断点续审问题。"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.w = self.dir / "work"
+        shutil.copytree(MINI / "work", self.w)
+
+    def bg(self, *args, ok=True):
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/bg.py"), *map(str, args), "-w", str(self.w)],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertNotIn("Traceback", p.stderr)
+        self.assertEqual(p.returncode == 0, ok, (args, p.stdout, p.stderr))
+        return p.stdout + p.stderr
+
+    def read(self, name):
+        return json.loads((self.w / name).read_text(encoding="utf-8"))
+
+    def put(self, name, data):
+        (self.w / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def snapshot(self):
+        return {p.relative_to(self.w): p.read_bytes() for p in self.w.rglob("*") if p.is_file()}
+
+    def test_prepare_refuses_input_inside_source(self):
+        before = self.snapshot()
+        self.bg("prepare", self.w / "source/c02.txt", ok=False)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_prepare_refuses_unknown_files(self):
+        self.w = self.dir / "new"
+        self.bg("prepare", MINI / "book.txt")
+        (self.w / "source/original.txt").write_text("保留这份原稿", encoding="utf-8")
+        before = self.snapshot()
+        self.bg("prepare", MINI / "book.txt", ok=False)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_empty_or_different_book_cannot_replace_existing_work(self):
+        before = self.snapshot()
+        f = self.dir / "new.txt"
+        for content in ("", "第一章 另一部书\n\n" + "这是一章完全不同的内容。" * 50):
+            with self.subTest(length=len(content)):
+                f.write_text(content, encoding="utf-8")
+                self.bg("prepare", f, ok=False)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_prepare_failed_publish_restores_previous_source(self):
+        self.w = self.dir / "fresh"
+        self.bg("prepare", MINI / "book.txt")
+        before = self.snapshot()
+        replace = Path.replace
+
+        def fail_once(path, target):
+            if Path(target) == self.w / "source" and "stage" in path.name and not path.name.endswith(".previous"):
+                raise OSError("模拟写入失败")
+            return replace(path, target)
+
+        with mock.patch.object(Path, "replace", fail_once), self.assertRaisesRegex(OSError, "模拟写入失败"):
+            source.prepare(str(MINI / "book.txt"), self.w, title="一个新书名")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_prepare_metadata_rerun_preserves_manual_decisions(self):
+        self.bg("mark", "c01", "--keep")
+        self.bg("prepare", MINI / "book.txt", "--author", "新署名")
+        m = self.read("source/manifest.json")
+        self.assertEqual(m["author"], "新署名")
+        self.assertFalse(m["chapters"][0]["skip"])
+
+    def epub(self, missing=False):
+        f = self.dir / "encoded.epub"
+        with zipfile.ZipFile(f, "w") as z:
+            z.writestr("META-INF/container.xml", '<container><rootfiles><rootfile full-path="OEBPS/content.opf"/>'
+                       '</rootfiles></container>')
+            items, spine, nav = [], [], []
+            for i in range(1, 5):
+                name = f"ch{i}.xhtml" if i != 2 else "第 2章.xhtml"
+                href = f"ch{i}.xhtml" if i != 2 else "%E7%AC%AC%202%E7%AB%A0.xhtml"
+                items.append(f'<item id="s{i}" media-type="application/xhtml+xml" href="{href}"/>')
+                spine.append(f'<itemref idref="s{i}"/>')
+                nav.append(f'<a href="{href}#start">章节 {i}</a>')
+                if not missing or i != 2:
+                    z.writestr(f"OEBPS/{name}", f'<html><body><p id="start">这段话属于第 {i} 章。'
+                               + "这是正文。" * 50 + "</p></body></html>")
+            z.writestr("OEBPS/navigation.xhtml", f'<nav><ol>{"".join(nav)}</ol></nav>')
+            z.writestr("OEBPS/content.opf", '<package xmlns="http://www.idpf.org/2007/opf"><manifest>'
+                       '<item id="nav" href="navigation.xhtml" properties="nav" media-type="application/xhtml+xml"/>'
+                       f'{"".join(items)}</manifest><spine>{"".join(spine)}</spine></package>')
+        return f
+
+    def test_epub_decodes_manifest_and_nav_uri(self):
+        self.w = self.dir / "epub"
+        self.bg("prepare", self.epub())
+        self.assertEqual([c["title"] for c in self.read("source/manifest.json")["chapters"]],
+                         [f"章节 {i}" for i in range(1, 5)])
+        self.assertIn("属于第 2 章", (self.w / "source/c02.txt").read_text(encoding="utf-8"))
+
+    def test_epub_reports_missing_spine_item_and_preserves_work(self):
+        before = self.snapshot()
+        out = self.bg("prepare", self.epub(missing=True), ok=False)
+        self.assertIn("s2", out)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_invalid_or_incomplete_verdicts_never_pass_final(self):
+        data = self.read("audit/verdicts.json")
+        for label, value in [
+            ("null", None), ("empty", []), ("malformed", [None]), ("one", data[-1:]),
+            ("no thesis", data[1:]), ("no optional", data[:-1]), ("duplicate", data + data[:1]),
+            ("unknown", data + [dict(data[0], id="obsolete")]),
+        ]:
+            with self.subTest(label=label):
+                self.put("audit/verdicts.json", value)
+                self.bg("check", "--final", ok=False)
+                self.bg("build", ok=False)
+
+    def test_single_chapter_cannot_masquerade_as_a_final_check(self):
+        self.assertIn("--final", self.bg("check", "c02", "--final", ok=False))
+
+    def test_counter_is_mandatory_even_if_missing_from_both_files(self):
+        rows = self.read("audit/verdicts.json")
+        ids = [v["id"] for v in rows if v["id"] != "c02-k6"]
+        self.put("audit/sample.json", ids)
+        self.put("audit/verdicts.json", [v for v in rows if v["id"] in ids])
+        self.bg("check", "--final", ok=False)
+        self.bg("audit")
+        self.assertEqual([v["id"] for v in self.read("audit/verdicts.json") if not v["verdict"]], ["c02-k6"])
+
+    def test_final_requires_a_current_thesis_and_pillar(self):
+        b = self.read("book.json")
+        b["thesis"] = "作者认为只要足够热爱工作就不会厌倦，完全不需要休息。"
+        b["pillars"][0]["statement"] = "作者认为注意力不是一种资源。"
+        self.put("book.json", b)
+        msg = self.bg("check", "--final", ok=False)
+        self.assertIn("thesis", msg)
+        self.assertIn("P1", msg)
+        self.bg("build", ok=False)
+        self.bg("audit")
+        self.assertEqual({v["id"] for v in self.read("audit/verdicts.json") if not v["verdict"]}, {"thesis", "P1"})
+
+    def test_reaudit_after_changing_valid_anchor_and_original_evidence(self):
+        n = self.read("notes/c02.json")
+        claim(n, "c02-k1").update(quote="透支之后的报警信号")
+        self.put("notes/c02.json", n)
+        self.bg("check")
+        self.bg("check", "--final", ok=False)
+        self.bg("audit")
+        pending = {v["id"] for v in self.read("audit/verdicts.json") if not v["verdict"]}
+        self.assertTrue({"P1", "c02-k1"} <= pending)
+        p = self.w / "source/c03.txt"
+        p.write_text(p.read_text(encoding="utf-8").replace("一位设计师朋友", "一位会计师朋友"), encoding="utf-8")
+        self.assertIn("c03-k4", self.bg("check", "--final", ok=False))
+
+    def test_resume_keeps_pending_packet_and_verified_items(self):
+        self.bg("audit", "--renew")
+        vs = self.read("audit/verdicts.json")
+        vs[-1]["verdict"] = "ok"
+        self.put("audit/verdicts.json", vs)
+        self.bg("audit")
+        packet = (self.w / "audit/packet.md").read_text(encoding="utf-8")
+        for v in vs[:-1]:
+            self.assertIn(f"### {v['id']}", packet)
+        self.assertEqual(self.read("audit/verdicts.json"), vs)
+        self.bg("check", "--final", ok=False)
+
+    def test_quote_must_be_real_and_contiguous(self):
+        n = self.read("notes/c02.json")
+        for q, rs in [("……", [3]), ("喜欢的下棋账户见底之后", [1, 3]), ("什么都不想碰的状态这让我开始", [3, 2])]:
+            with self.subTest(q=q):
+                claim(n, "c02-k1").update(quote=q, refs=[f"c02-p{r:03d}" for r in rs])
+                self.put("notes/c02.json", n)
+                self.assertIn("quote", self.bg("check", "c02", ok=False))
+                self.bg("build", "--draft", ok=False)
+        claim(n, "c02-k1").update(quote="喜欢的下棋这让我开始", refs=["c02-p001", "c02-p002"])
+        self.put("notes/c02.json", n)
+        self.bg("check", "c02")
+
+    def test_copy_guard_covers_exported_prose(self):
+        src = source.Source(self.w)
+        raw = src.para("c02-p001")
+        for keys in [("takeaways", 0), ("critique", 0, "text"), ("pillars", 0, "how"),
+                     ("questions", 0, "q"), ("chapters", 0, "why"), ("links", 0, "note"),
+                     ("concepts", 1, "vs", 0, "diff"), ("concepts", 0, "evolution")]:
+            with self.subTest(field=keys):
+                b = self.read("book.json")
+                target = b
+                for k in keys[:-1]:
+                    target = target[k]
+                target[keys[-1]] = raw
+                iss = checks.Issues()
+                checks.check_book(src, checks.load_notes(src, iss), b, iss)
+                self.assertTrue(any("连续" in msg for _, _, msg in iss.errors))
+        n = self.read("notes/c03.json")
+        n["links"][0]["note"] = raw
+        self.put("notes/c03.json", n)
+        self.assertIn("连续", self.bg("build", "--draft", ok=False))
+
+    @unittest.skipUnless(shutil.which("node"), "关系图运行测试需要 Node.js")
+    def test_flow_all_includes_claims_without_a_pillar(self):
+        html = (ROOT / "assets/guide.html").read_text(encoding="utf-8")
+        js = html.split("<script>", 1)[1].split("</script>", 1)[0]
+        # 跑模板中真正的图模型,不模拟 DOM。遗留归档只提供固定输入,不修改它的审计记录。
+        fixture = next((ROOT / "evals/run_new").glob("*.html")).read_text(encoding="utf-8")
+        payload = fixture.split("const D=", 1)[1].split(";\nconst L=", 1)[0]
+        script = js[js.index("const D="):js.index("const esc=")].replace("/*DATA*/null/*END*/", payload)
+        script += "\nconst store={get:(k,d)=>d};\n" + js[js.index("const ORD="):js.index("function drawEdges")]
+        script += """
+const assert = require('node:assert/strict');
+gW = 'all';
+const full = flowModel();
+assert.equal(Object.keys(C).length, 135);
+assert.deepEqual(full.scope, new Set(Object.keys(C)));
+assert.equal(full.ghosts.size, 0);
+assert.equal(full.edges.filter(e => e.type).length, D.links.length);
+gScope = B.pillars[0].id;
+const byPillar = flowModel();
+assert.deepEqual(byPillar.scope, new Set(Object.values(C).filter(c => c.pillars.includes(gScope)).map(c => c.id)));
+gScope = CH[0].id;
+assert.deepEqual(flowModel().scope, new Set(CH[0].claims.map(c => c.id)));
+"""
+        result = subprocess.run(["node"], input=script, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr[:600])
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import weakref
 from pathlib import Path
 
 from .source import Source
@@ -56,10 +57,6 @@ class Issues:
         return "\n".join(lines)
 
 
-def text_hash(s: str) -> str:
-    return hashlib.sha1(norm(s).encode("utf-8")).hexdigest()[:10]
-
-
 def load_json(path: Path, iss: Issues, where: str):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -77,7 +74,8 @@ def _para_num(pid: str) -> int:
 
 class ChapterCtx:
     """一章原文的检索结构(惰性构建、可复用)。"""
-    _cache: dict[tuple[str, str], "ChapterCtx"] = {}
+    # 同一路径可被重新 prepare 或手工修正，缓存只在一次 Source 读取期间有效。
+    _cache = weakref.WeakKeyDictionary()
 
     def __init__(self, src: Source, cid: str):
         self.paras = src.paras(cid)
@@ -89,10 +87,10 @@ class ChapterCtx:
 
     @classmethod
     def get(cls, src: Source, cid: str) -> "ChapterCtx":
-        key = (str(src.work), cid)
-        if key not in cls._cache:
-            cls._cache[key] = cls(src, cid)
-        return cls._cache[key]
+        cache = cls._cache.setdefault(src, {})
+        if cid not in cache:
+            cache[cid] = cls(src, cid)
+        return cache[cid]
 
 
 def mask_terms(text: str, terms) -> str:
@@ -126,7 +124,7 @@ def _check_refs(iss: Issues, where: str, refs, cid: str, ctx: ChapterCtx, max_re
         return []
     good = []
     for r in refs:
-        if r in ctx.paras:
+        if isinstance(r, str) and r in ctx.paras:
             good.append(r)
         else:
             iss.e(where, f"refs 里的 {r!r} 不是 {cid} 的段落编号(格式如 {cid}-p012,且只能引用本章段落)。")
@@ -191,7 +189,7 @@ def check_chapter(src: Source, cid: str, note: dict, iss: Issues, known_claims: 
             _check_copy(iss, k, text, ctx, "text", terms)
         # 定位片段:必须逐字出现在所引段落里
         q = c.get("quote")
-        if isinstance(q, str) and 0 < units(q) < QUOTE_MIN:
+        if isinstance(q, str) and q and units(q) < QUOTE_MIN:
             iss.e(k, f"quote 只有 {units(q)} 字,太短(至少 {QUOTE_MIN} 字),在书里搜不出唯一位置。")
         elif not isinstance(q, str) or not q:
             iss.e(k, f"缺少 quote:从所引段落里逐字摘一个 {QUOTE_MIN}–{QUOTE_MAX} 字的片段,供读者在自己的书里搜索定位,也供机器核对锚点。")
@@ -200,10 +198,14 @@ def check_chapter(src: Source, cid: str, note: dict, iss: Issues, known_claims: 
                 iss.e(k, f"quote 有 {units(q)} 字,超过上限 {QUOTE_MAX}。它只是定位用的短片段,不是摘抄。")
             nq = norm(q)
             if refs and not any(nq in ctx.norm[r] for r in refs):
-                joined = "".join(ctx.norm[r] for r in refs)
-                if nq in joined:
-                    pass   # 跨两段相邻,也算
-                else:
+                # refs 可以给多处依据，但只有原文中顺序相邻的段落才能拼接。
+                spans = []
+                for i, r in enumerate(refs):
+                    if i and _para_num(r) == _para_num(refs[i - 1]) + 1:
+                        spans[-1] += ctx.norm[r]
+                    else:
+                        spans.append(ctx.norm[r])
+                if not any(nq in span for span in spans):
                     elsewhere = [pid for pid, t in ctx.norm.items() if nq in t]
                     if elsewhere:
                         iss.e(k, f"quote 不在所引段落里,但出现在 {elsewhere[0]}。请把 refs 改成真正的出处。")
@@ -304,7 +306,7 @@ def check_chapter(src: Source, cid: str, note: dict, iss: Issues, known_claims: 
         if best > max(2200, 0.3 * total) and best_rng:
             iss.w(cid, f"{best_rng[0]} 到 {best_rng[1]}(约占本章 {best * 100 // total}%)没有任何笔记引用。"
                        "长章最常见的失误是只记了开头和结尾。请重读这一段:有论点就补笔记;确实只是铺垫/重复,就在 skipped 里写明范围和原因。")
-        qsum = sum(units(c.get("quote") or "") for c in seen.values())
+        qsum = sum(units(c["quote"]) for c in seen.values() if isinstance(c.get("quote"), str))
         csum = max(1, units(" ".join(ctx.paras.values())))
         if csum > 2000 and qsum / csum > QUOTE_BUDGET * 1.2:
             iss.w(cid, f"本章定位片段合计占原文 {qsum * 100 / csum:.1f}%(全书预算 {QUOTE_BUDGET * 100:.0f}%)。quote 通常 6–15 字就够定位,请缩短。")
@@ -326,6 +328,8 @@ def load_notes(src: Source, iss: Issues) -> dict[str, dict]:
         n = load_json(p, iss, ch["id"])
         if isinstance(n, dict):
             notes[ch["id"]] = n
+        else:
+            iss.e(ch["id"], "笔记顶层必须是 JSON 对象。")
     return notes
 
 
@@ -383,10 +387,43 @@ def reach_pillars(claims: dict, links: list[dict], book: dict) -> dict[str, set[
     return reach
 
 
+def _prose(obj, path):
+    """遍历所有待交付的笔记和综合文字，只有书目信息和经单独核验的定位片段例外。"""
+    if isinstance(obj, dict):
+        for name, value in obj.items():
+            if (path == "book" and name in ("title", "author")) or (
+                    name == "quote" and re.fullmatch(r"c\d+\.claims\[\d+\]", path)):
+                continue
+            yield from _prose(value, f"{path}.{name}")
+    elif isinstance(obj, list):
+        for i, value in enumerate(obj):
+            yield from _prose(value, f"{path}[{i}]")
+    elif isinstance(obj, str):
+        yield path, obj
+
+
+def _check_all_prose(src, notes, book, iss):
+    # 全书索引只建一次；跨章复制、链接说明、审视、自测题干等也要检查。
+    chapters = [ChapterCtx.get(src, cid) for cid in src.chapters]
+    grams = set().union(*(ch.grams for ch in chapters))
+    n = COPY_N.get(src.manifest.get("lang"), 13)
+    terms = terms_of(book)
+    for note in notes.values():
+        terms |= terms_of(note)
+    terms = {t for t in terms if units(t) < n}
+    reasons = {c["id"]: c.get("skip_reason") for c in src.chapters.values() if c["skip"]}
+    for path, obj in [("book", book), ("skip_reason", reasons), *notes.items()]:
+        for name, value in _prose(obj, path):
+            if len(value) < n:
+                continue
+            run, seg = longest_shared_run(mask_terms(value, terms), grams, n)
+            if run:
+                iss.e(name, f"与原文连续 {run} 个字/词相同:「{seg[:40]}」。请转述。")
+
+
 def check_book(src: Source, notes: dict[str, dict], book: dict, iss: Issues) -> None:
     W = "book"
     claims = all_claims(notes)
-    lang = src.manifest.get("lang", "zh")
     for f, lo, hi in (("question", 6, 80), ("thesis", 10, 120), ("abstract", 40, 420)):
         v = book.get(f)
         if not isinstance(v, str) or units(v) < lo:
@@ -555,77 +592,104 @@ def check_book(src: Source, notes: dict[str, dict], book: dict, iss: Issues) -> 
     if not isinstance(book.get("takeaways"), list) or not book.get("takeaways"):
         iss.w(W, "缺少 takeaways(读完之后可以带走/去做的 2–5 件事)。")
 
-    # 全书级文字的防抄录(对所有章)
-    fields = [("thesis", book.get("thesis")), ("abstract", book.get("abstract")), ("question", book.get("question"))]
-    fields += [(f"{p.get('id')}.statement", p.get("statement")) for p in pillars if isinstance(p, dict)]
-    fields += [(f"concepts[{i}].def", c.get("def")) for i, c in enumerate(book.get("concepts") or []) if isinstance(c, dict)]
-    fields += [(f"questions[{i}].a", q.get("a")) for i, q in enumerate(qs) if isinstance(q, dict)]
-    bterms = terms_of(book)
-    for n in notes.values():
-        bterms |= terms_of(n)
-    for cid in notes:
-        ctx = ChapterCtx.get(src, cid)
-        for name, v in fields:
-            if isinstance(v, str) and v:
-                run, seg = longest_shared_run(mask_terms(v, bterms), ctx.grams, ctx.n)
-                if run:
-                    iss.e(W, f"{name} 与 {cid} 原文连续 {run} 个字/词相同:「{seg[:40]}」。请转述。")
+    _check_all_prose(src, notes, book, iss)
 
     # 定位片段总量
-    qtot = sum(units(c.get("quote") or "") for c in claims.values())
+    qtot = sum(units(c["quote"]) for c in claims.values() if isinstance(c.get("quote"), str))
     btot = max(1, sum(units(" ".join(src.paras(c["id"]).values())) for c in src.active())) if claims else 1
     if btot > 20000 and qtot / btot > QUOTE_BUDGET:
         iss.w(W, f"定位片段合计占原书 {qtot * 100 / btot:.2f}%,超过 {QUOTE_BUDGET * 100:.0f}%。把 quote 缩短到刚好能搜索定位的长度。")
 
 
 # ---------------------------------------------------------------- 审计
+def audit_required(claims: dict, book: dict) -> list[str]:
+    """不受抽样上限影响的必查命题。"""
+    basis = [k for p in book["pillars"] for k in p["claims"]]
+    return list(dict.fromkeys(basis + (book.get("thesis_claims") or []) +
+                              [k for k, c in claims.items() if c["kind"] == "counter"]))
+
+
+def audit_hashes(src: Source, claims: dict, book: dict) -> dict[str, str]:
+    """核查对象包含证据和立场，不能只比较去标点后的笔记文本。"""
+    def digest(data):
+        raw = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    hashes = {k: digest([c, [src.para(r) for r in c["refs"]]]) for k, c in claims.items()}
+    # 全书论点还要求通读导论、结语，不能只盯着抽样命题。
+    hashes["thesis"] = digest([book["question"], book["thesis"],
+                               [hashes[k] for k in book.get("thesis_claims") or []],
+                               [digest(src.paras(c["id"])) for c in src.active()]])
+    for p in book["pillars"]:
+        hashes[p["id"]] = digest([p, [hashes[k] for k in p["claims"]]])
+    return hashes
+
+
 def check_audit(src: Source, notes: dict, book: dict | None, iss: Issues, final: bool) -> dict:
-    """读取 audit/verdicts.json,返回统计。未通过且未修改的条目是错误。"""
-    p = src.work / "audit" / "verdicts.json"
+    """核对独立抽样清单、当前证据指纹和逐条结论。任何旧判定都不能替代复核。"""
+    folder = src.work / "audit"
+    vp, sp = folder / "verdicts.json", folder / "sample.json"
     stats = {"done": False, "total": 0, "ok": 0, "fixed": 0, "open": 0}
-    if not p.exists():
+    if not vp.exists():
         if final:
             iss.e("audit", "还没有做独立核查。运行 audit 生成核查包,按 references/audit.md 完成后再 --final。")
         return stats
-    data = load_json(p, iss, "audit")
-    if not isinstance(data, list):
+    if not book or iss.errors:
+        return stats  # 先处理结构、出处等错误，不能据此生成有效指纹。
+    report = iss.e if final else iss.w
+    if not sp.exists():
+        report("audit", "缺少抽样清单 sample.json（旧版核查记录不能直接复用）。请运行 audit 并重新核查。")
         return stats
+    sample = load_json(sp, iss, "audit")
+    data = load_json(vp, iss, "audit")
+    if (not isinstance(sample, list) or not sample or not all(isinstance(k, str) for k in sample)
+            or len(set(sample)) != len(sample)):
+        report("audit", "sample.json 必须列出本次核查的所有唯一 id。请重新运行 audit。")
+        return stats
+    if not isinstance(data, list) or not data:
+        report("audit", "verdicts.json 必须是非空结论列表。请重新运行 audit。")
+        return stats
+
     claims = all_claims(notes)
-    current = {k: text_hash(c.get("text", "")) for k, c in claims.items()}
-    if book:
-        current["thesis"] = text_hash(book.get("thesis", ""))
-        for pl in book.get("pillars") or []:
-            if isinstance(pl, dict):
-                current[pl.get("id")] = text_hash(pl.get("statement", ""))
+    current = audit_hashes(src, claims, book)
+    required = {"thesis", *(p["id"] for p in book["pillars"]), *audit_required(claims, book)}
+    expected = set(sample) | required
+    if not required.issubset(sample) or not expected.issubset(current):
+        report("audit", "抽样清单与当前必查内容不符。请运行 audit 补齐或更新核查包。")
+        return stats
+    seen = set()
     pending = 0
     for v in data:
-        if not isinstance(v, dict):
+        if not isinstance(v, dict) or not isinstance(v.get("id"), str):
+            iss.e("audit", "核查条目必须是带 id 的对象。")
             continue
-        vid, verdict = v.get("id"), v.get("verdict")
-        if not verdict:
+        vid, verdict = v["id"], v.get("verdict")
+        if vid in seen or vid not in expected:
+            iss.e("audit", f"重复或不在抽样清单中的条目:{vid}。请重新运行 audit。")
+            continue
+        seen.add(vid)
+        if v.get("hash") != current[vid]:
+            report(vid, "内容或依据已变更，原结论失效。请重新运行 audit 并复核。")
+        elif verdict in (None, ""):
             pending += 1
-            continue
-        stats["total"] += 1
-        if verdict not in VERDICTS:
+        elif not isinstance(verdict, str) or verdict not in VERDICTS:
             iss.e("audit", f"{vid}: verdict 必须是 {'/'.join(sorted(VERDICTS))}。")
         elif verdict == "ok":
-            stats["ok"] += 1
-        elif vid not in current:
-            stats["fixed"] += 1                      # 已删除
-        elif current[vid] != v.get("hash"):
-            stats["fixed"] += 1                      # 已改写
+            stats["fixed" if v.get("recheck") else "ok"] += 1
         else:
             stats["open"] += 1
-            iss.e(vid, f"独立核查判定为 {verdict}:{v.get('note', '')}。请对照原文改写或删除这条(改完无需改 verdicts.json,校验会识别文本已变)。")
+            iss.e(vid, f"独立核查判定为 {verdict}:{v.get('note', '')}。修订后请重新运行 audit 并复核。")
+    if expected - seen:
+        report("audit", "缺少核查结论:" + "、".join(sorted(expected - seen)) + "。请重新运行 audit。")
     if pending:
-        (iss.e if final else iss.w)("audit", f"verdicts.json 里还有 {pending} 条没填 verdict。")
-    stats["done"] = stats["total"] > 0 and pending == 0
+        report("audit", f"verdicts.json 里还有 {pending} 条没填 verdict。")
+    stats["total"] = stats["ok"] + stats["fixed"] + stats["open"]
+    stats["done"] = stats["total"] == len(expected) and not iss.errors
     return stats
 
 
-def check_all(work: str | Path, final: bool = False) -> tuple[Issues, dict]:
-    src = Source(work)
-    iss = Issues()
+def check_content(src: Source, iss: Issues):
+    """终检和核查包使用同一份经过结构与原文校验的输入。"""
     notes = load_notes(src, iss)
     known = set(all_claims(notes))
     for cid, n in notes.items():
@@ -637,8 +701,16 @@ def check_all(work: str | Path, final: bool = False) -> tuple[Issues, dict]:
         if isinstance(book, dict):
             check_book(src, notes, book, iss)
         else:
+            iss.e("book", "book.json 顶层必须是 JSON 对象。")
             book = None
     else:
         iss.e("book", "还没有 book.json(全书综合)。")
+    return notes, book
+
+
+def check_all(work: str | Path, final: bool = False) -> tuple[Issues, dict]:
+    src = Source(work)
+    iss = Issues()
+    notes, book = check_content(src, iss)
     astats = check_audit(src, notes, book, iss, final)
     return iss, {"audit": astats, "notes": notes, "book": book, "src": src}

@@ -61,6 +61,8 @@ def main(argv=None) -> int:
     p.add_argument("-o", "--out", help="输出目录(默认 <work>/guide)")
     p.add_argument("--draft", action="store_true", help="允许在未做独立核查时出草稿")
     a = ap.parse_args(argv)
+    if a.cmd == "check" and a.chapter and a.final:
+        ap.error("--final 是全书终检，不能与单章参数一起使用。")
 
     if a.cmd == "prepare":
         man = source.prepare(a.book, a.work, by=a.by, toc_depth=a.toc_depth, heading_regex=a.heading_regex,

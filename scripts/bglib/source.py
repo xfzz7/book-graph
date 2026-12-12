@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import html
 import json
-import os
+import posixpath
 import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 from .textutil import cjk_ratio, est_tokens, nfkc
@@ -52,13 +54,24 @@ def _html_to_lines(raw: str) -> list[str]:
     return out
 
 
+def _epub_path(base: str, href: str) -> str:
+    """EPUB 中是相对 URI;ZIP 成员名则是解码后的 POSIX 路径。"""
+    return posixpath.normpath(posixpath.join(base, unquote(urlsplit(href).path)))
+
+
 def _read_epub(path: Path):
-    z = zipfile.ZipFile(path)
+    with zipfile.ZipFile(path) as z:
+        return _epub_contents(z)
+
+
+def _epub_contents(z: zipfile.ZipFile):
     container = ET.fromstring(z.read("META-INF/container.xml"))
     rootfile = next(e for e in container.iter() if e.tag.endswith("rootfile")).get("full-path")
     opf = ET.fromstring(z.read(rootfile))
-    base = os.path.dirname(rootfile)
-    full = lambda href: os.path.normpath(os.path.join(base, href.split("#")[0])).replace("\\", "/")
+    base = posixpath.dirname(rootfile)
+
+    def full(href):
+        return _epub_path(base, href)
 
     def meta(tag):
         for e in opf.iter():
@@ -69,14 +82,18 @@ def _read_epub(path: Path):
     items = {e.get("id"): e for e in opf.iter() if e.tag.endswith("}item")}
     docs = []  # [(path, lines)]
     for ref in (e for e in opf.iter() if e.tag.endswith("}itemref")):
-        it = items.get(ref.get("idref"))
-        if it is None or "html" not in (it.get("media-type") or "html"):
-            continue
+        key = ref.get("idref")
+        it = items.get(key)
+        if it is None or not it.get("href"):
+            raise SystemExit(f"EPUB 阅读顺序项 {key!r} 缺少对应的清单文件。")
+        if "html" not in (it.get("media-type") or "html"):
+            raise SystemExit(f"EPUB 阅读顺序项 {key!r} 不是支持的 HTML 正文:{it.get('href')}。请先转为文本。")
         p = full(it.get("href"))
         try:
-            docs.append((p, _html_to_lines(z.read(p).decode("utf-8", "ignore"))))
-        except KeyError:
-            continue
+            raw = z.read(p).decode("utf-8-sig")
+        except (KeyError, UnicodeDecodeError) as ex:
+            raise SystemExit(f"无法读取 EPUB 阅读顺序项 {key!r} 对应的 {p}，已停止以免漏章。") from ex
+        docs.append((p, _html_to_lines(raw)))
 
     # 目录:[(depth, file, title)]
     toc: list[tuple[int, str, str]] = []
@@ -85,7 +102,7 @@ def _read_epub(path: Path):
     if ncx is not None:
         try:
             root = ET.fromstring(z.read(full(ncx.get("href"))))
-            ncx_base = os.path.dirname(full(ncx.get("href")))
+            ncx_base = posixpath.dirname(full(ncx.get("href")))
 
             def walk(node, depth):
                 for pt in node:
@@ -94,7 +111,7 @@ def _read_epub(path: Path):
                     text = next((t.text for t in pt.iter() if t.tag.endswith("text") and t.text), "")
                     src = next((c.get("src") for c in pt if c.tag.endswith("content")), "")
                     if text and src:
-                        f = os.path.normpath(os.path.join(ncx_base, src.split("#")[0])).replace("\\", "/")
+                        f = _epub_path(ncx_base, src)
                         toc.append((depth, f, nfkc(text).strip()))
                     walk(pt, depth + 1)
             navmap = next((e for e in root.iter() if e.tag.endswith("navMap")), None)
@@ -105,7 +122,7 @@ def _read_epub(path: Path):
     if not toc and nav is not None:
         try:
             raw = z.read(full(nav.get("href"))).decode("utf-8", "ignore")
-            nav_base = os.path.dirname(full(nav.get("href")))
+            nav_base = posixpath.dirname(full(nav.get("href")))
             depth = 0
             for m in re.finditer(r"<(/?)ol\b|<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", raw, flags=re.S | re.I):
                 if m.group(0).lower().startswith("<ol"):
@@ -114,7 +131,7 @@ def _read_epub(path: Path):
                     depth -= 1
                 elif m.group(2):
                     title = nfkc(html.unescape(re.sub(r"<[^>]+>", "", m.group(3)))).strip()
-                    f = os.path.normpath(os.path.join(nav_base, m.group(2).split("#")[0])).replace("\\", "/")
+                    f = _epub_path(nav_base, m.group(2))
                     if title:
                         toc.append((max(depth, 1), f, title))
         except KeyError:
@@ -322,7 +339,11 @@ def _split_long_para(p: str, limit: int = 1200) -> list[str]:
 def prepare(src: str, work: str, by: str = "auto", toc_depth: int | None = None,
             heading_regex: str | None = None, min_chars: int = 150,
             part_tokens: int = 9000, title: str | None = None, author: str | None = None) -> dict:
-    path = Path(src)
+    path = Path(src).resolve()
+    root = Path(work).resolve()
+    target = root / "source"
+    if target.is_symlink() or path == target or target in path.parents or path in target.parents:
+        raise SystemExit("输入与工作目录的 source/ 重叠。请把原书放到独立位置，或换一个工作目录。")
     extra = re.compile(heading_regex) if heading_regex else None
     meta = {"title": "", "author": ""}
     how = "heading"
@@ -332,8 +353,9 @@ def prepare(src: str, work: str, by: str = "auto", toc_depth: int | None = None,
             if f.suffix.lower() in (".txt", ".md"):
                 ls = _txt_to_lines(f.read_text(encoding="utf-8", errors="ignore"))
                 if ls:
-                    t = _clean_title(ls[0]) if len(ls[0]) <= 60 else f.stem
-                    chapters.append({"title": t, "lines": ls[1:] if len(ls[0]) <= 60 else ls})
+                    has_title = len(ls) > 1 and len(ls[0]) <= 60
+                    t = _clean_title(ls[0]) if has_title else f.stem
+                    chapters.append({"title": t, "lines": ls[1:] if has_title else ls})
         how = "file"
     elif path.suffix.lower() == ".epub":
         docs, toc, meta = _read_epub(path)
@@ -358,10 +380,63 @@ def prepare(src: str, work: str, by: str = "auto", toc_depth: int | None = None,
             merged.append(ch)
     chapters = [c for c in merged if sum(len(l) for l in c["lines"]) > 0]
 
-    out_dir = Path(work) / "source"
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    out_dir.mkdir(parents=True)
+    if not chapters:
+        raise SystemExit("未提取到任何有效章节，原工作目录未替换。请检查输入或分章参数。")
+
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root, prefix=".bg-stage-") as temp:
+        stage = Path(temp)
+        manifest = _write_source(stage, chapters, path, title or meta.get("title") or path.stem,
+                                 author or meta.get("author") or "", how, part_tokens)
+        _publish_source(target, stage, manifest)
+    return manifest
+
+
+def _publish_source(target: Path, stage: Path, manifest: dict) -> None:
+    """只替换可识别的工作副本。先完整暂存，切换失败时恢复旧目录。"""
+    root = target.parent
+    prior = []
+    if target.exists() and (not target.is_dir() or any(target.iterdir())):
+        try:
+            prior = json.loads((target / "manifest.json").read_text(encoding="utf-8"))["chapters"]
+            if not isinstance(prior, list) or not all(re.fullmatch(r"c\d+", ch["id"]) for ch in prior):
+                raise ValueError
+            expected = {"manifest.json"} | {ch["id"] + ".txt" for ch in prior}
+            if {f.name for f in target.iterdir()} != expected or any(
+                    f.is_symlink() or not f.is_file() for f in target.iterdir()):
+                raise ValueError
+        except (OSError, TypeError, ValueError, KeyError) as ex:
+            raise SystemExit("source/ 不是完整的程序生成目录或含有其他文件。请使用新的工作目录。") from ex
+
+    current = manifest["chapters"]
+    same = len(prior) == len(current) and all(
+        (a["id"], a.get("title")) == (b["id"], b["title"])
+        and (target / (a["id"] + ".txt")).read_bytes() == (stage / (b["id"] + ".txt")).read_bytes()
+        for a, b in zip(prior, current))
+    notes = root / "notes"
+    if same:
+        for a, b in zip(prior, current):
+            b.update(skip=a.get("skip", b["skip"]), skip_reason=a.get("skip_reason", b["skip_reason"]))
+    elif any((root / n).exists() for n in ("book.json", "audit", "guide")) or (notes.is_dir() and any(notes.iterdir())):
+        raise SystemExit("已有笔记或核查结果，不能更换正文或分章。请使用新的工作目录。")
+
+    (stage / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    notes.mkdir(exist_ok=True)
+    # 备份在暂存目录之外；即便回滚本身失败，旧文件也不会随临时目录清理。
+    backup = stage.with_name(stage.name + ".previous")
+    if target.exists():
+        target.replace(backup)
+    try:
+        stage.replace(target)
+    except BaseException:
+        if backup.exists():
+            backup.replace(target)
+        raise
+    if backup.exists():
+        shutil.rmtree(backup)
+
+
+def _write_source(out_dir, chapters, path, title, author, how, part_tokens):
     all_text = "".join(l for c in chapters for l in c["lines"])
     lang = "zh" if cjk_ratio(all_text[:20000]) > 0.3 else "en"
     width = max(2, len(str(len(chapters))))
@@ -393,14 +468,11 @@ def prepare(src: str, work: str, by: str = "auto", toc_depth: int | None = None,
                        "tokens": sum(p["tokens"] for p in parts), "skip": bool(skip_reason),
                        "skip_reason": skip_reason, "parts": parts})
     manifest = {
-        "title": title or meta.get("title") or path.stem,
-        "author": author or meta.get("author") or "",
+        "title": title, "author": author,
         "lang": lang, "split_by": how, "source_file": path.name,
         "chars": sum(c["chars"] for c in man_ch), "tokens": sum(c["tokens"] for c in man_ch),
         "chapters": man_ch,
     }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-    (Path(work) / "notes").mkdir(exist_ok=True)
     return manifest
 
 

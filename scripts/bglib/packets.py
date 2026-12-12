@@ -6,7 +6,8 @@ import json
 import random
 from pathlib import Path
 
-from .checks import (KINDS, LINK_TYPES, WEIGHTS, Issues, all_claims, load_json, text_hash)
+from .checks import (KINDS, LINK_TYPES, WEIGHTS, Issues, all_claims, audit_hashes, audit_required,
+                     check_content, load_json)
 from .source import Source
 
 
@@ -153,71 +154,71 @@ def digest(src: Source, level: str = "all") -> str:
 
 def audit_packet(src: Source, n: int = 30, seed: int = 7, renew: bool = False) -> tuple[Path, Path, int]:
     iss = Issues()
-    notes = {c["id"]: _load_note(src, c["id"]) for c in src.active()}
-    notes = {k: v for k, v in notes.items() if v}
+    notes, book = check_content(src, iss)
+    if iss.errors:
+        raise SystemExit(iss.render())
     claims = all_claims(notes)
-    book = load_json(src.work / "book.json", iss, "book") if (src.work / "book.json").exists() else None
+    hashes = audit_hashes(src, claims, book)
     adir = src.work / "audit"
     adir.mkdir(exist_ok=True)
-    vp, pp = adir / "verdicts.json", adir / "packet.md"
-    old = []
-    if vp.exists() and not renew:
-        try:
-            old = json.loads(vp.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            old = []
-    chosen: list[str] = []
-    if renew or not old:
-        pillar_claims = []
-        if isinstance(book, dict):
-            for p in book.get("pillars") or []:
-                if isinstance(p, dict):
-                    pillar_claims += [k for k in p.get("claims") or [] if k in claims]
-        rnd = random.Random(seed)
-        # 必查:支柱所依据的命题、所有 counter(最容易把立场搞反);其余随机
-        must = list(dict.fromkeys(pillar_claims + [k for k, c in claims.items() if c.get("kind") == "counter"]))
-        rest = [k for k in claims if k not in must]
+    vp, pp, sp = adir / "verdicts.json", adir / "packet.md", adir / "sample.json"
+    old = {}
+    keep = []
+    if not renew:
+        rows = load_json(vp, iss, "audit") if vp.exists() else []
+        keep = load_json(sp, iss, "audit") if sp.exists() else []
+        if not isinstance(rows, list) or not isinstance(keep, list) or not all(isinstance(k, str) for k in keep):
+            raise SystemExit("旧核查记录格式有误，请修复或备份后用 audit --renew 重新抽样。")
+        for v in rows:
+            if not isinstance(v, dict) or not isinstance(v.get("id"), str) or v["id"] in old:
+                raise SystemExit("旧核查记录中 id 缺失或重复，请修复或备份后用 audit --renew。")
+            old[v["id"]] = v
+    # 普通续跑保留抽到过的命题（含待填和未通过项）；新增必查项不挤掉旧样本。
+    chosen = list(dict.fromkeys(audit_required(claims, book) + [k for k in (keep or old) if k in claims]))
+    if renew or not keep:
+        rest = [k for k in claims if k not in chosen]
+        rnd = random.SystemRandom() if renew else random.Random(seed)
         rnd.shuffle(rest)
-        nums = [k for k in rest if any(ch.isdigit() for ch in claims[k].get("text", ""))]
-        chosen = must + nums[: max(0, n - len(must)) // 2]
-        chosen += [k for k in rest if k not in chosen][: max(0, n - len(chosen))]
-    else:
-        # 复核:上次未通过且已改写的条目
-        cur = {k: text_hash(c.get("text", "")) for k, c in claims.items()}
-        chosen = [v["id"] for v in old if isinstance(v, dict) and v.get("verdict") not in (None, "", "ok")
-                  and v.get("id") in cur and cur[v["id"]] != v.get("hash")]
+        nums = [k for k in rest if any(ch.isdigit() for ch in claims[k]["text"])]
+        chosen += nums[:max(0, n - len(chosen)) // 2]
+        chosen += [k for k in rest if k not in chosen][:max(0, n - len(chosen))]
+
+    def row(vid):
+        previous = old.get(vid, {})
+        if previous.get("hash") == hashes[vid]:
+            return previous
+        result = {"id": vid, "hash": hashes[vid], "verdict": "", "note": ""}
+        if previous.get("verdict") not in (None, "", "ok") or previous.get("recheck"):
+            result["recheck"] = True
+        return result
+
     lines = ["# 独立核查包", "",
              "核查方法见 references/audit.md。逐条对照下面给出的**原文段落**判断笔记是否忠实,把结论填进 verdicts.json。", ""]
     verdicts = []
-    if isinstance(book, dict) and (renew or not old):
-        lines += ["## A. 全书层面", "", f"### thesis", f"核心论点:{book.get('thesis', '')}", f"核心问题:{book.get('question', '')}",
-                  "核对依据:请完整阅读序言/导论与结语所在的 source 文件,判断这是否是**作者自己**的中心主张。"]
-        for k in book.get("thesis_claims") or []:
-            if k in claims:
-                lines.append(f"- 笔记称作者在此处直接表述了论点({k}):{claims[k].get('text')}  出处 {','.join(claims[k].get('refs') or [])}")
-        lines.append("")
-        verdicts.append({"id": "thesis", "hash": text_hash(book.get("thesis", "")), "verdict": "", "note": ""})
-        for p in book.get("pillars") or []:
-            if not isinstance(p, dict):
-                continue
-            lines += [f"### {p.get('id')} {p.get('title', '')}", f"支柱陈述:{p.get('statement', '')}", "它声称建立在这些命题上:"]
-            lines += [f"- {k}: {claims[k].get('text')}" for k in p.get("claims") or [] if k in claims]
-            lines += ["核对:支柱陈述有没有超出这些命题实际说的内容(夸大、偷换、加入书里没有的东西)?", ""]
-            verdicts.append({"id": p.get("id"), "hash": text_hash(p.get("statement", "")), "verdict": "", "note": ""})
+    lines += ["## A. 全书层面", "", "### thesis", f"核心论点:{book.get('thesis', '')}", f"核心问题:{book.get('question', '')}",
+              "核对依据:请完整阅读序言/导论与结语所在的 source 文件,判断这是否是**作者自己**的中心主张。"]
+    for k in book.get("thesis_claims") or []:
+        if k in claims:
+            lines.append(f"- 笔记称作者在此处直接表述了论点({k}):{claims[k].get('text')}  出处 {','.join(claims[k].get('refs') or [])}")
+    lines.append("")
+    verdicts.append(row("thesis"))
+    for p in book["pillars"]:
+        lines += [f"### {p.get('id')} {p.get('title', '')}", f"支柱陈述:{p.get('statement', '')}", "它声称建立在这些命题上:"]
+        lines += [f"- {k}: {claims[k].get('text')}" for k in p.get("claims") or [] if k in claims]
+        lines += ["核对:支柱陈述有没有超出这些命题实际说的内容(夸大、偷换、加入书里没有的东西)?", ""]
+        verdicts.append(row(p["id"]))
     lines += ["## B. 命题层面", ""]
     for k in chosen:
         c = claims[k]
         lines += [f"### {k}", f"类型:{c.get('kind')}({KINDS.get(c.get('kind'), '?')})"
                   + (" —— 注意:这表示笔记认为这是**作者引述并反对**的观点" if c.get("kind") == "counter" else ""),
-                  f"笔记:{c.get('text')}", "所引原文:"]
+                  f"笔记:{c.get('text')}", f"定位:{c.get('quote')}", "所引原文:"]
         for r in c.get("refs") or []:
             t = src.para(r)
             lines.append(f"> [{r}] {t if t is not None else '(段落不存在)'}")
         lines.append("")
-        verdicts.append({"id": k, "hash": text_hash(c.get("text", "")), "verdict": "", "note": ""})
+        verdicts.append(row(k))
     pp.write_text("\n".join(lines), encoding="utf-8")
-    if old and not renew:
-        ids = {v["id"] for v in verdicts}
-        verdicts = [v for v in old if isinstance(v, dict) and v.get("id") not in ids] + verdicts
+    sp.write_text(json.dumps([v["id"] for v in verdicts], indent=1), encoding="utf-8")
     vp.write_text(json.dumps(verdicts, ensure_ascii=False, indent=1), encoding="utf-8")
     return pp, vp, len([v for v in verdicts if not v.get("verdict")])
