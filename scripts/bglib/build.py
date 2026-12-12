@@ -106,6 +106,12 @@ def render_md(d: dict) -> str:
         ev = "、".join(f"{L['ev'].get(k, k)}×{v}" for k, v in p["evidence"].items()) or "笔记中未记录到直接证据"
         o += [f"- **{p['id']} {p['title']}**{dep}:{p['statement']}", f"  - 如何支撑论点:{p['how']}",
               f"  - 证据构成:{ev};主要章节:{'、'.join(chmap[c]['title'] for c in p['chapters'])}"]
+    q = lambda t: str(t).replace('"', "'").replace(chr(10), " ")
+    o += ["", "论证结构图(支柱之间的箭头 = 「是……的前提」;Markdown 渲染器支持 mermaid 时显示为图):", "", "```mermaid", "graph TD",
+          f'  T["核心论点"]']
+    o += [f'  T --> {p["id"]}["{p["id"]} {q(p["title"])}"]' for p in b["pillars"]]
+    o += [f"  {dep} -.->|前提| {p['id']}" for p in b["pillars"] for dep in p["depends_on"]]
+    o += ["```"]
     o += ["", "### 怎么读原书", "", "| 章 | 建议 | 作用 | 理由 |", "|---|---|---|---|"]
     for ch in d["chapters"]:
         if not ch["skip"]:

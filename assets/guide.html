@@ -89,8 +89,46 @@ a,.lk{color:var(--acc);cursor:pointer;text-decoration:none}.lk:hover{text-decora
 .prog{font-size:13.5px;color:var(--mut)}
 mark{background:#ffe08a;color:#222;border-radius:3px}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:12.5px;line-height:1.7}
+/* 关系图 */
+:root{--lk-supports:#4c7a4c;--lk-causes:#a8452c;--lk-requires:#b0761f;--lk-refines:#35607f;--lk-rebuts:#b3382c;--lk-limits:#7b5a8c;--lk-applies:#2f7f7a}
+@media(prefers-color-scheme:dark){:root{--lk-supports:#8fc08f;--lk-causes:#e08a6d;--lk-requires:#d9a54f;--lk-refines:#7fb0d6;--lk-rebuts:#e5786b;--lk-limits:#b99acb;--lk-applies:#6cc0b8}}
+.gwrap{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;touch-action:none;height:max(440px,calc(100vh - 250px));cursor:grab}
+.gwrap.drag{cursor:grabbing;user-select:none}
+.gin{position:absolute;left:0;top:0;transform-origin:0 0}
+.gin svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.gn{position:absolute;box-sizing:border-box;border:1px solid var(--line);border-left:4px solid var(--kc,var(--mut));background:var(--bg);border-radius:9px;padding:3px 8px;font-size:12.5px;line-height:1.45;overflow:hidden;cursor:pointer;color:var(--ink)}
+.gn .gt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.gn .kt{color:var(--kc);font-weight:700;margin-right:4px}
+.gn.k-claim{--kc:var(--claim)}.gn.k-reason{--kc:var(--reason)}.gn.k-evidence{--kc:var(--evidence)}.gn.k-method{--kc:var(--method)}.gn.k-caveat{--kc:var(--caveat)}.gn.k-counter{--kc:var(--counter)}
+.gn.w-core{font-weight:600;border-color:var(--kc);border-left-width:5px}.gn.w-detail{font-size:12px;color:var(--mut)}
+.gn.k-counter{border-style:dashed;border-left-style:solid}
+.gn.ghost{border-style:dashed;opacity:.55}
+.gn.vr{background:var(--accbg);border:1px solid var(--acc);border-left:4px solid var(--acc);font-weight:600;cursor:default}
+.gn.vr.pk{cursor:pointer}
+.gn.sel{outline:2px solid var(--acc);outline-offset:1px;z-index:3}
+.gn.dim,.ge.dim,.gl.dim{opacity:.13}
+.gn:hover{z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.ge{fill:none;stroke-width:1.4;opacity:.7}.ge.hl{opacity:1;stroke-width:2.2}
+.ge-virtual{stroke:var(--acc);stroke-dasharray:5 3;stroke-width:1.8;opacity:.6}.ge-virtual.hl{opacity:1;stroke-width:2.6}
+.ge-supports{stroke:var(--lk-supports)}.ge-causes{stroke:var(--lk-causes)}.ge-requires{stroke:var(--lk-requires)}.ge-refines{stroke:var(--lk-refines)}
+.ge-rebuts{stroke:var(--lk-rebuts);stroke-dasharray:6 4}.ge-limits{stroke:var(--lk-limits);stroke-dasharray:2 3}.ge-applies{stroke:var(--lk-applies)}
+.gl{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;display:none;text-anchor:middle}
+.gl.hl{display:block}
+.gmapedge{stroke:var(--acc);fill:none;opacity:.5}.gmapedge.hl{opacity:.95}
+.garc{fill:none;stroke:var(--mut);opacity:.5;pointer-events:stroke;cursor:pointer}.garc:hover,.garc.hl{opacity:1;stroke:var(--acc)}
+.gc{position:absolute;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:4px 7px;font-size:12px;line-height:1.4;cursor:pointer;overflow:hidden}
+.gc.sel{outline:2px solid var(--acc)}.gc.dim{opacity:.25}.gc .gt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.gp{position:absolute;box-sizing:border-box;border:1px solid var(--acc);background:var(--accbg);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.5;cursor:pointer;overflow:hidden}
+.gp.sel{outline:2px solid var(--acc)}.gp.dim{opacity:.3}
+.gp .gt,.gtop .gt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gtop{position:absolute;box-sizing:border-box;border:2px solid var(--acc);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:650;line-height:1.5;font-size:14.5px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12.5px;color:var(--mut);margin:0 0 8px}
+.lgd svg{vertical-align:middle;margin-right:3px}
+.gpanel.full{position:fixed;inset:0;z-index:30;background:var(--bg);padding:12px 18px;display:flex;flex-direction:column}
+.gpanel.full .gwrap{flex:1;height:auto;min-height:0}.gpanel.full #ginfo{max-height:24vh;overflow:auto}body.gfull{overflow:hidden}
+.tools select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:13.5px;max-width:260px}
 @media(max-width:760px){.two{grid-template-columns:1fr}.side{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}#search{width:100%;margin:6px 0 0}body{font-size:15.5px}.hidem{display:none}}
-@media print{header,#drawer,.tools,.side{display:none}section{display:block!important}.qa .ans{display:block}}
+@media print{header,#drawer,.tools,.side{display:none}section{display:block!important}#s-graph{display:none!important}.qa .ans{display:block}}
 </style>
 </head>
 <body>
@@ -122,12 +160,12 @@ D.links.forEach(l=>{
   (ups[child]=ups[child]||[]).push({id:parent,type:l.type,note:l.note});
 });
 
-const TABS=[['overview','速览','5 分钟'],['argument','论证','骨架'],['chapters','逐章',''],['concepts','概念',''],['critique','审视',''],['quiz','自测','']];
+const TABS=[['overview','速览','5 分钟'],['argument','论证','骨架'],['graph','关系图','结构'],['chapters','逐章',''],['concepts','概念',''],['critique','审视',''],['quiz','自测','']];
 $('#title').textContent='《'+D.meta.title+'》导读';
 $('#by').textContent=[D.meta.author,'原书约 '+Math.round(D.meta.chars/1000)/10+' 万字'].filter(Boolean).join(' · ');
 $('#nav').innerHTML=TABS.map(([id,t,s])=>`<button data-tab="${id}">${t}${s?`<small>${s}</small>`:''}</button>`).join('');
 $('#main').innerHTML=TABS.map(([id])=>`<section id="s-${id}"></section>`).join('')+'<section id="s-search"></section>';
-function show(tab){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));if(tab!=='search'){location.hash=tab;window.scrollTo(0,0)}}
+function show(tab){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));if(tab!=='search'){location.hash=tab;window.scrollTo(0,0)}if(tab==='graph')renderGraph();else document.body.classList.remove('gfull')}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){$('#search').value='';show(b.dataset.tab)}};
 
 // ---------- 速览 ----------
@@ -221,7 +259,7 @@ function openClaim(id){
   $('#drawer').classList.add('on');
 }
 function closeDrawer(){$('#drawer').classList.remove('on')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#drawer').classList.contains('on'))closeDrawer();else if(gFull){gFull=false;gScale=null;renderGraph()}}});
 
 // ---------- 逐章 ----------
 let curCh=CH[0]?.id,chLevel=store.get('chLevel','support');
@@ -285,6 +323,207 @@ function renderQuiz(){
     if(e.target.closest('.lk'))return;el.classList.toggle('open')});
 }
 
+// ---------- 关系图 ----------
+// 两种视图:「全书结构」(论点→支柱→章节,章节之间的跨章关系)和「论证展开」(命题之间有类型的关系,分层排版,不用力导向)。
+const ORD={};let _o=0;D.chapters.forEach(ch=>(ch.claims||[]).forEach(c=>ORD[c.id]=_o++));
+const GCNT={};Object.values(C).forEach(c=>c.pillars.forEach(p=>{GCNT[p+'|'+c.ch]=(GCNT[p+'|'+c.ch]||0)+1}));
+const CHI={};CH.forEach((c,i)=>CHI[c.id]=i);
+const XL={};D.links.forEach(l=>{const a=C[l.from],b=C[l.to];if(a&&b&&a.ch!==b.ch){const k=[a.ch,b.ch].sort((x,y)=>CHI[x]-CHI[y]).join('|');(XL[k]=XL[k]||[]).push(l)}});
+const LK=Object.keys(L.link);
+let gFull=false,gv=store.get('gv','map'),gScope='all',gW='core',gGhost=true,gScale=null,gSel=null,gM=null;
+const GW=236,GH=64,GCOL=64,GROW=14;
+
+function layoutDAG(ids,edges,ordOf,hOf){
+  const adj={},par={};ids.forEach(i=>{adj[i]=[];par[i]=[]});
+  const ok=edges.filter(e=>e.p!==e.c&&adj[e.p]&&par[e.c]);
+  ok.forEach(e=>adj[e.p].push(e.c));
+  const hasIn=new Set(ok.map(e=>e.c)),order=[...ids].sort((a,b)=>ordOf(a)-ordOf(b)),st={},back=new Set();
+  const dfs=u=>{st[u]=1;for(const v of adj[u]){if(st[v]===1)back.add(u+'\u0001'+v);else if(!st[v])dfs(v)}st[u]=2};
+  order.filter(i=>!hasIn.has(i)).forEach(i=>{if(!st[i])dfs(i)});order.forEach(i=>{if(!st[i])dfs(i)});
+  const dag=ok.filter(e=>!back.has(e.p+'\u0001'+e.c));dag.forEach(e=>par[e.c].push(e.p));
+  const layer={},lay=u=>{if(layer[u]!=null)return layer[u];layer[u]=0;let m=0;for(const p of par[u])m=Math.max(m,lay(p)+1);return layer[u]=m};
+  ids.forEach(lay);
+  const cols=[];ids.forEach(i=>(cols[layer[i]]=cols[layer[i]]||[]).push(i));
+  cols.forEach(c=>c.sort((a,b)=>ordOf(a)-ordOf(b)));
+  const chl={};ids.forEach(i=>chl[i]=[]);dag.forEach(e=>chl[e.p].push(e.c));
+  const pos={},setPos=()=>cols.forEach(c=>c.forEach((i,j)=>pos[i]=j));setPos();
+  const bar=(i,rel)=>rel[i].length?rel[i].reduce((s,x)=>s+pos[x],0)/rel[i].length:pos[i];
+  for(let it=0;it<3;it++){
+    for(let k=1;k<cols.length;k++){cols[k].sort((a,b)=>bar(a,par)-bar(b,par)||ordOf(a)-ordOf(b));setPos()}
+    for(let k=cols.length-2;k>=0;k--){cols[k].sort((a,b)=>bar(a,chl)-bar(b,chl)||ordOf(a)-ordOf(b));setPos()}
+  }
+  const y={},cy={};let H=0;
+  cols.forEach(c=>{let cur=0;c.forEach(i=>{const h=hOf(i),w=par[i].length?par[i].reduce((s,p)=>s+cy[p],0)/par[i].length:null;
+    const top=w==null?cur:Math.max(cur,w-h/2);y[i]=top;cy[i]=top+h/2;cur=top+h+GROW;H=Math.max(H,top+h)})});
+  const ext=cols.map(c=>[Math.min(...c.map(i=>y[i])),Math.max(...c.map(i=>y[i]+hOf(i)))]),HH=Math.max(...ext.map(([t,b])=>b-t));
+  cols.forEach((c,k)=>{const sh=(HH-(ext[k][1]-ext[k][0]))/2-ext[k][0];c.forEach(i=>{y[i]+=sh})});   // 每一列相对整体垂直居中
+  return {layer,y,H:HH,W:cols.length*(GW+GCOL)-GCOL};
+}
+
+function flowModel(){
+  const okW={core:['core'],support:['core','support'],all:['core','support','detail']}[gW];
+  const pass=id=>C[id]&&okW.includes(C[id].weight);
+  const vn={},vedges=[],vord={};let scope;
+  if(gScope==='all'||P[gScope]){
+    const ps=gScope==='all'?B.pillars:[P[gScope]],pset=new Set(ps.map(p=>p.id));
+    scope=new Set(Object.values(C).filter(c=>pass(c.id)&&c.pillars.some(x=>pset.has(x))).map(c=>c.id));
+    if(gScope==='all')vn['@thesis']={kind:'thesis',text:B.thesis},vord['@thesis']=-1000;
+    ps.forEach((p,i)=>{vn['@'+p.id]={kind:'pillar',pid:p.id,text:p.title,sub:p.statement,dep:p.depends_on};vord['@'+p.id]=-500+i;
+      if(gScope==='all')vedges.push({p:'@thesis',c:'@'+p.id})});
+  }else scope=new Set((CHM[gScope]?.claims||[]).filter(c=>pass(c.id)).map(c=>c.id));
+  const ghosts=new Set();
+  if(gGhost)D.links.forEach(l=>{const a=scope.has(l.from),b=scope.has(l.to);if(a!==b){const o=a?l.to:l.from;if(pass(o))ghosts.add(o)}});
+  const ids=[...Object.keys(vn),...scope,...ghosts],has=new Set(ids);
+  const rel=D.links.filter(l=>has.has(l.from)&&has.has(l.to)).map(l=>{const dn=l.type==='requires'||l.type==='rebuts';return {p:dn?l.from:l.to,c:dn?l.to:l.from,from:l.from,to:l.to,type:l.type,note:l.note}});
+  const hasPar=new Set(rel.map(e=>e.c));
+  // 支柱 → 撑起它的命题:书里为每根支柱登记了依据命题,一律连上;其余没有上级的命题也挂到所属支柱,免得悬空
+  const vseen=new Set();const addV=(pid,id)=>{const k=pid+'|'+id;if(vn['@'+pid]&&scope.has(id)&&!vseen.has(k)){vseen.add(k);vedges.push({p:'@'+pid,c:id,basis:true})}};
+  Object.values(vn).forEach(v=>{if(v.kind==='pillar')(P[v.pid].claims||[]).forEach(id=>addV(v.pid,id))});
+  scope.forEach(id=>{if(!hasPar.has(id))C[id].pillars.forEach(pid=>addV(pid,id))});
+  const edges=[...vedges,...rel];
+  const hOf=i=>vn[i]?(vn[i].kind==='thesis'?150:118):GH,ordOf=i=>vn[i]?vord[i]:ORD[i];
+  const lo=layoutDAG(ids,edges,ordOf,hOf);
+  return {ids,vn,edges,scope,ghosts,lo,hOf,W:lo.W,H:lo.H};
+}
+
+function drawEdges(){
+  const m=gM;
+  m.eel.forEach(({e,p,t})=>{
+    if(e.same){const A=m.pos[e.from],Q=m.pos[e.to],ya=A.y+A.h/2,yb=Q.y+Q.h/2,d=34+Math.min(90,Math.abs(yb-ya)*.2);
+      p.setAttribute('d',`M${A.x},${ya} C${A.x-d},${ya} ${Q.x-d},${yb} ${Q.x},${yb}`);p.setAttribute('marker-end','url(#ar-requires)');
+      t.setAttribute('x',(A.x+Q.x)/2-d*.75);t.setAttribute('y',(ya+yb)/2+4);return}
+    let a=e.p,b=e.c;if(m.pos[a].x>m.pos[b].x)[a,b]=[b,a];
+    const A=m.pos[a],Q=m.pos[b],x1=A.x+GW,y1=A.y+A.h/2,x2=Q.x,y2=Q.y+Q.h/2,dx=Math.max(30,Math.abs(x2-x1)*.5);
+    p.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+    if(e.type){p.removeAttribute('marker-start');p.removeAttribute('marker-end');p.setAttribute(e.to===b?'marker-end':'marker-start',`url(#ar-${e.type})`);
+      t.setAttribute('x',(x1+x2)/2);t.setAttribute('y',(y1+y2)/2+4)}
+  });
+}
+function renderFlow(){
+  const m=gM=flowModel();
+  if(!m.ids.length){$('#gin').innerHTML='';$('#ginfo').innerHTML='这个范围里没有符合条件的命题。';return}
+  m.pos={};m.ids.forEach(i=>m.pos[i]={x:m.lo.layer[i]*(GW+GCOL),y:m.lo.y[i],h:m.hOf(i)});
+  let nodes='',paths='',labels='';
+  m.ids.forEach(id=>{const b=m.pos[id],v=m.vn[id];
+    if(v){nodes+=`<div class="gn vr ${v.kind==='pillar'?'pk':''}" data-nid="${esc(id)}" style="left:${b.x}px;top:${b.y}px;width:${GW}px;height:${b.h}px"><div class="gt" style="-webkit-line-clamp:${v.kind==='thesis'?7:5}">${v.kind==='pillar'?`<span class="pid">${v.pid}</span>`:'<span class="kt" style="color:var(--acc)">核心论点</span>'}<b>${v.kind==='pillar'?esc(v.text):''}</b>${v.kind==='pillar'?'<br>':''}${esc(v.kind==='pillar'?v.sub:v.text)}${v.dep&&v.dep.length?`<br><span class="loc">前提:${v.dep.join('、')}</span>`:''}</div></div>`;return}
+    const c=C[id];
+    nodes+=`<div class="gn k-${c.kind} w-${c.weight} ${m.ghosts.has(id)?'ghost':''}" data-nid="${id}" data-claim="${id}" title="${esc(c.text)}(${esc(CHM[c.ch].title)})" style="left:${b.x}px;top:${b.y}px;width:${GW}px;height:${b.h}px"><div class="gt"><span class="kt">${esc(L.kind[c.kind]||'')}</span>${esc(c.text)}</div></div>`});
+  m.edges.forEach((e,k)=>{
+    if(!e.type){paths+=`<path class="ge ge-virtual" data-k="${k}" data-a="${esc(e.p)}" data-b="${esc(e.c)}"/>`;return}
+    paths+=`<path class="ge ge-${e.type}" data-k="${k}" data-a="${esc(e.from)}" data-b="${esc(e.to)}"/>`;
+    labels+=`<text class="gl" data-k="${k}" data-a="${esc(e.from)}" data-b="${esc(e.to)}">${esc(L.link[e.type])}</text>`});
+  const defs=LK.map(t=>`<marker id="ar-${t}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--lk-${t})"/></marker>`).join('');
+  $('#gin').innerHTML=`<svg width="${m.W}" height="${m.H}"><defs>${defs}</defs>${paths}${labels}</svg>${nodes}`;
+  m.eel=m.edges.map((e,k)=>({e,p:$(`#gin path[data-k="${k}"]`),t:$(`#gin text[data-k="${k}"]`)}));
+  drawEdges();gSize(m.W,m.H);
+  const nl=m.edges.filter(e=>e.type).length;
+  $('#ginfo').innerHTML=`显示 ${m.scope.size} 条命题${m.ghosts.size?`(另有 ${m.ghosts.size} 条范围外的邻居,虚线淡显)`:''}、${nl} 条关系。<b>滚轮缩放 · 拖动空白处平移 · 拖动命题调整位置 · 双击空白处适应窗口</b>。点一条命题:高亮它的上下游并标出关系名,同时打开出处。箭头方向 = 关系的方向,「A —支持→ B」读作 A 支持 B。`;
+  gSelect(gSel&&m.pos[gSel]?gSel:null);
+}
+function gSelect(id){
+  gSel=id;const nb=new Set(id?[id]:[]);
+  $$('#gin .ge,#gin .gl').forEach(e=>{const on=!!id&&(e.dataset.a===id||e.dataset.b===id);if(on){nb.add(e.dataset.a);nb.add(e.dataset.b)}e.classList.toggle('hl',on);e.classList.toggle('dim',!!id&&!on)});
+  $$('#gin [data-nid]').forEach(n=>{n.classList.toggle('sel',n.dataset.nid===id);n.classList.toggle('dim',!!id&&!nb.has(n.dataset.nid))});
+}
+
+// ----- 全书结构 -----
+function renderMap(){
+  const avail=Math.max(560,$('#gwrap').clientWidth-24),N=CH.length,m=B.pillars.length;
+  const W=Math.max(avail,N*100+16),slot=(W-16)/N,cw=Math.min(150,slot-8),slotP=(W-16)/m,pw=Math.min(290,slotP-14);
+  const topW=Math.min(760,W-16),topX=(W-topW)/2,TOPH=84,PY=156,PH=108,CY=340,CHH=90,AY=CY+CHH;
+  const cxC=i=>8+i*slot+slot/2,cxP=i=>8+i*slotP+slotP/2;
+  let html=`<div class="gtop" style="left:${topX}px;top:8px;width:${topW}px;height:${TOPH}px"><span class="kt" style="color:var(--acc);font-size:12px">核心论点</span><div class="gt" style="-webkit-line-clamp:3">${esc(B.thesis)}</div></div>`;
+  let svg='';
+  B.pillars.forEach((p,i)=>{
+    const ev=Object.entries(p.evidence).map(([k,v])=>`${L.ev[k]||k}×${v}`).join('、')||'无直接证据';
+    html+=`<div class="gp" data-pid="${p.id}" style="left:${cxP(i)-pw/2}px;top:${PY}px;width:${pw}px;height:${PH}px"><div><span class="pid">${p.id}</span><b>${esc(p.title)}</b></div><div class="gt sm">${esc(p.statement)}</div><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(ev)}">证据:${esc(ev)}</div></div>`;
+    svg+=`<path class="ge ge-virtual" d="M${W/2},${8+TOPH} C${W/2},${PY-30} ${cxP(i)},${PY-34} ${cxP(i)},${PY}"/>`;
+    p.depends_on.forEach(d=>{const j=B.pillars.findIndex(q=>q.id===d);if(j<0)return;const s=i>j?1:-1,xa=cxP(j)+14*s,xb=cxP(i)-14*s,c=22+8*Math.abs(i-j);
+      svg+=`<path class="ge ge-requires gdep" marker-end="url(#ar-requires)" style="stroke-width:1.6;opacity:.6" d="M${xb},${PY} C${xb},${PY-c} ${xa},${PY-c} ${xa},${PY}" data-a="${d}" data-b="${p.id}"/>`})});
+  CH.forEach((ch,i)=>{html+=`<div class="gc" data-cid="${ch.id}" title="${esc(ch.title)}" style="left:${cxC(i)-cw/2}px;top:${CY}px;width:${cw}px;height:${CHH}px"><div class="gt">${esc(ch.title)}</div><div style="margin-top:3px"><span class="pr pr-${ch.priority}">${esc(L.priority[ch.priority]||'')}</span></div></div>`});
+  B.pillars.forEach((p,i)=>CH.forEach((ch,j)=>{const n=GCNT[p.id+'|'+ch.id];if(!n)return;
+    svg+=`<path class="gmapedge" stroke-width="${(1.2+Math.min(5,n/2)).toFixed(1)}" d="M${cxP(i)},${PY+PH} C${cxP(i)},${PY+PH+50} ${cxC(j)},${CY-50} ${cxC(j)},${CY}" data-p="${p.id}" data-c="${ch.id}"><title>${esc(p.title)} ← ${esc(ch.title)}:${n} 条命题</title></path>`}));
+  let maxD=0;
+  Object.entries(XL).forEach(([k,ls])=>{const [a,b]=k.split('|'),xa=cxC(CHI[a]),xb=cxC(CHI[b]),dep=18+Math.min(110,(xb-xa)*.16);maxD=Math.max(maxD,dep);
+    const d=`M${xa},${AY} Q${(xa+xb)/2},${AY+2*dep} ${xb},${AY}`,sw=(1.2+Math.min(5,ls.length*.8)).toFixed(1);
+    svg+=`<path class="garc" stroke-width="${sw}" d="${d}" data-c1="${a}" data-c2="${b}"/><path d="${d}" fill="none" stroke="transparent" stroke-width="14" style="pointer-events:stroke;cursor:pointer" data-arc="${k}"/>`;
+    if(ls.length>1)svg+=`<text class="gl hl" x="${(xa+xb)/2}" y="${AY+dep+4}" data-c1="${a}" data-c2="${b}">${ls.length}</text>`});
+  const H=AY+maxD*1.1+46;
+  const defs=`<marker id="ar-requires" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--lk-requires)"/></marker>`;
+  $('#gin').innerHTML=`<svg width="${W}" height="${H}"><defs>${defs}</defs>${svg}</svg>${html}`;
+  gSize(W,H);
+  const nx=Object.keys(XL).length;
+  gInfoDefault=`<b>滚轮缩放 · 拖动平移 · 双击空白处适应窗口</b>。点一根支柱:突出它的前提关系,并看它的论证落在哪几章;点一章:看它给哪些支柱供了论证;点下方的弧线:看这两章之间具体是哪些命题在互相支撑(共 ${nx} 对)。`;
+  mapSelect(gSel&&/^[pca]:/.test(gSel)?gSel:null);
+}
+let gInfoDefault='';
+function mapSelect(sel){
+  gSel=sel;const kind=sel?sel[0]:null,id=sel?sel.slice(2):null,pOn=new Set(),cOn=new Set();
+  if(kind==='p'){pOn.add(id);CH.forEach(ch=>{if(GCNT[id+'|'+ch.id])cOn.add(ch.id)})}
+  if(kind==='c'){cOn.add(id);B.pillars.forEach(p=>{if(GCNT[p.id+'|'+id])pOn.add(p.id)})}
+  if(kind==='a'){id.split('|').forEach(x=>cOn.add(x))}
+  const dim=(el,on)=>el.classList.toggle('dim',!!kind&&!on);
+  $$('#gin .gp').forEach(e=>{e.classList.toggle('sel',kind==='p'&&e.dataset.pid===id);dim(e,pOn.has(e.dataset.pid))});
+  $$('#gin .gc').forEach(e=>{e.classList.toggle('sel',(kind==='c'&&e.dataset.cid===id));dim(e,cOn.has(e.dataset.cid))});
+  $$('#gin .gmapedge').forEach(e=>{const on=(kind==='p'&&e.dataset.p===id)||(kind==='c'&&e.dataset.c===id);e.classList.toggle('hl',on);e.style.opacity=kind&&!on?.08:''});
+  $$('#gin .garc,#gin text.gl').forEach(e=>{const a=e.dataset.c1,b=e.dataset.c2,on=(kind==='c'&&(a===id||b===id))||(kind==='a'&&id===a+'|'+b);e.classList.toggle('hl',on&&e.tagName==='path'||e.tagName==='text'&&(!kind||on));e.style.opacity=kind&&!on?.08:''});
+  $$('#gin .gdep').forEach(e=>{const on=kind==='p'&&(e.dataset.a===id||e.dataset.b===id);e.style.opacity=!kind?.6:on?1:.08;e.style.strokeWidth=on?2.4:1.6});
+  const info=$('#ginfo');
+  if(kind==='p'){const p=P[id];info.innerHTML=`<span class="pid">${p.id}</span><b>${esc(p.title)}</b>:${esc(p.statement)}<div class="mut" style="margin-top:4px">${p.depends_on.length?`以 ${p.depends_on.join('、')} 为前提。`:''}${esc(p.how)}</div><div style="margin-top:6px"><span class="lk" onclick="gGoFlow('${p.id}')">展开这根支柱的命题关系 →</span> &nbsp; <span class="lk" onclick="gotoPillar('${p.id}')">看它的论证树 →</span></div>`}
+  else if(kind==='c'){const ch=CHM[id];info.innerHTML=`<b>${esc(ch.title)}</b> <span class="pr pr-${ch.priority}">${esc(L.priority[ch.priority]||'')}</span><div class="mut">${esc(ch.role)}</div><div style="margin-top:6px"><span class="lk" onclick="gGoFlow('${id}')">展开本章的命题关系 →</span> &nbsp; <span class="lk" onclick="gotoChapter('${id}')">看逐章笔记 →</span></div>`}
+  else if(kind==='a'){const [a,b]=id.split('|'),tx=i=>`<span class="lk" data-claim="${i}">${esc(C[i].text)}</span>`;
+    info.innerHTML=`<b>${esc(CHM[a].title)}</b> ⇄ <b>${esc(CHM[b].title)}</b>:${XL[id].length} 条关系`+XL[id].map(l=>`<div class="rl" style="cursor:default">${tx(l.from)}<div class="sm" style="color:var(--lk-${l.type});font-weight:600;padding:1px 0">—${esc(L.link[l.type])}→</div>${tx(l.to)}${l.note?`<div class="sm mut">${esc(l.note)}</div>`:''}</div>`).join('')}
+  else info.innerHTML=gInfoDefault;
+}
+
+// ----- 公共:缩放、平移、骨架 -----
+let gW0=0,gH0=0,gX=0,gY=0;
+function gFit(){const w=$('#gwrap'),cw=w.clientWidth,ch=w.clientHeight;gScale=Math.max(.2,Math.min(1,(cw-40)/gW0,(ch-40)/gH0));gX=(cw-gW0*gScale)/2;gY=(ch-gH0*gScale)/2}
+function gSize(W,H){gW0=W;gH0=H;if(gScale==null)gFit();gApply()}
+function gApply(){$('#gin').style.transform=`translate(${gX}px,${gY}px) scale(${gScale})`;$('#gz').textContent=Math.round(gScale*100)+'%'}
+function gZoomAt(f,px,py){const ns=Math.min(2.5,Math.max(.15,gScale*f)),r=ns/gScale;gX=px-(px-gX)*r;gY=py-(py-gY)*r;gScale=ns;gApply()}
+function gGoFlow(scope){gv='flow';gScope=scope;gW=(scope==='all')?'core':'support';gScale=null;gSel=null;store.set('gv',gv);renderGraph()}
+function renderGraph(){
+  const flow=gv==='flow';
+  const sopts=`<option value="all">全书(thesis → 支柱 → 命题)</option><optgroup label="按支柱">${B.pillars.map(p=>`<option value="${p.id}">${p.id} ${esc(p.title)}</option>`).join('')}</optgroup><optgroup label="按章节">${CH.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</optgroup>`;
+  $('#s-graph').innerHTML=`<div class="gpanel ${gFull?'full':''}" id="gpanel"><div class="tools"><span class="seg"><button data-gv="map">全书结构</button><button data-gv="flow">论证展开</button></span>
+  ${flow?`范围 <select id="gscope">${sopts}</select> 显示 <span class="seg"><button data-gw="core">只看主干</button><button data-gw="support">主干+支撑</button><button data-gw="all">全部</button></span><button id="gghost" class="${gGhost?'on':''}" title="显示与范围内命题有关系、但在范围之外的命题(虚线淡显)">显示范围外的邻居</button>`:''}
+  <span style="margin-left:auto"><button id="gzm">−</button> <span id="gz" class="mut" style="display:inline-block;width:42px;text-align:center"></span> <button id="gzp">+</button> <button id="gzf">适应</button> <button id="gfs">${gFull?'退出全屏':'全屏'}</button></span></div>
+  ${flow?`<div class="lgd">${Object.keys(L.kind).map(k=>`<span class="pill k-${k}">${L.kind[k]}</span>`).join('')}<span>|</span><span><svg width="30" height="8"><line x1="1" y1="4" x2="29" y2="4" class="ge ge-virtual" style="opacity:1"/></svg>支柱 ← 撑起它的命题</span>${LK.map(t=>`<span><svg width="30" height="8"><line x1="1" y1="4" x2="29" y2="4" class="ge ge-${t}" style="opacity:1;stroke-width:2"/></svg>${esc(L.link[t])}</span>`).join('')}</div>`
+  :`<div class="lgd"><span>上:核心论点 → 支柱,支柱之间的<b style="color:var(--lk-requires)">琥珀色箭头</b> = 前提,箭头指向被依赖的支柱(P4 → P1 表示 P4 以 P1 为前提);下:章节(按书中顺序),章节下方的弧线 = 两章之间的论证关系,越粗条数越多</span><span class="mut">读完这张图,你应该能说出:论点靠哪几根支柱,每根支柱在哪几章里被论证</span></div>`}
+  <div class="gwrap" id="gwrap"><div class="gin" id="gin"></div></div><div class="card sm" id="ginfo" style="margin-top:10px"></div></div>`;
+  document.body.classList.toggle('gfull',gFull);
+  $$('#s-graph [data-gv]').forEach(b=>{b.classList.toggle('on',b.dataset.gv===gv);b.onclick=()=>{gv=b.dataset.gv;gScale=null;gSel=null;store.set('gv',gv);renderGraph()}});
+  if(flow){
+    $('#gscope').value=gScope;$('#gscope').onchange=e=>{gScope=e.target.value;gW=gScope==='all'?'core':'support';gScale=null;gSel=null;renderGraph()};
+    $$('#s-graph [data-gw]').forEach(b=>{b.classList.toggle('on',b.dataset.gw===gW);b.onclick=()=>{gW=b.dataset.gw;gScale=null;renderGraph()}});
+    $('#gghost').onclick=()=>{gGhost=!gGhost;gScale=null;renderGraph()};
+  }
+  const wrap=$('#gwrap'),mid=f=>gZoomAt(f,wrap.clientWidth/2,wrap.clientHeight/2);
+  $('#gzm').onclick=()=>mid(1/1.25);$('#gzp').onclick=()=>mid(1.25);
+  $('#gzf').onclick=()=>{gScale=null;gSize(gW0,gH0)};
+  $('#gfs').onclick=()=>{gFull=!gFull;gScale=null;renderGraph()};
+  wrap.onwheel=e=>{e.preventDefault();const r=wrap.getBoundingClientRect();gZoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)};
+  wrap.addEventListener('click',e=>{if(wrap._moved){wrap._moved=false;e.stopPropagation();e.preventDefault()}},true);
+  wrap.onclick=e=>{
+    if(flow){const n=e.target.closest('[data-nid]');gSelect(n?n.dataset.nid:null);return}
+    const a=e.target.closest('[data-arc]'),p=e.target.closest('[data-pid]'),c=e.target.closest('[data-cid]');
+    mapSelect(a?'a:'+a.dataset.arc:p?'p:'+p.dataset.pid:c?'c:'+c.dataset.cid:null)};
+  wrap.ondblclick=e=>{if(!e.target.closest('[data-nid],[data-pid],[data-cid],[data-arc]')){gScale=null;gSize(gW0,gH0)}};
+  wrap.onmousedown=e=>{
+    if(e.button)return;wrap._moved=false;
+    const nd=flow?e.target.closest('.gn'):null;
+    if(!flow&&e.target.closest('[data-pid],[data-cid],[data-arc]'))return;
+    const x=e.clientX,y=e.clientY,x0=gX,y0=gY,p0=nd?gM.pos[nd.dataset.nid]:null,ox=p0?p0.x:0,oy=p0?p0.y:0;
+    const mv=ev=>{const dx=ev.clientX-x,dy=ev.clientY-y;if(!wrap._moved&&Math.abs(dx)+Math.abs(dy)<=4)return;wrap._moved=true;
+      if(p0){p0.x=ox+dx/gScale;p0.y=oy+dy/gScale;nd.style.left=p0.x+'px';nd.style.top=p0.y+'px';drawEdges()}
+      else{wrap.classList.add('drag');gX=x0+dx;gY=y0+dy;gApply()}};
+    const up=()=>{wrap.classList.remove('drag');window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',up)};
+    window.addEventListener('mousemove',mv);window.addEventListener('mouseup',up)};
+  flow?renderFlow():renderMap();
+}
+let _rz;window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if($('#s-graph').classList.contains('on')){gScale=null;renderGraph()}},200)});
+
 // ---------- 搜索 ----------
 function hl(s,q){const i=s.toLowerCase().indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))}
 $('#search').oninput=e=>{
@@ -294,7 +533,7 @@ $('#search').oninput=e=>{
   const cp=B.concepts.filter(c=>(c.term+c.def+(c.aka||[]).join('')).toLowerCase().includes(q));
   $('#s-search').innerHTML=`<h2>概念 <small>${cp.length}</small></h2>${cp.map(c=>`<div class="card" style="cursor:pointer" onclick="gotoConcept('${esc(c.term)}')"><b>${hl(c.term,q)}</b>:${hl(c.def,q)}</div>`).join('')||'<p class="mut sm">无</p>'}
   <h2>笔记 <small>${cl.length}</small></h2><div class="card" style="padding:8px">${cl.map(c=>`<div class="claim w-${c.weight}" data-claim="${c.id}">${kindPill(c)}${hl(c.text,q)} <span class="chtag">${esc(chShort(c.ch))}</span></div>`).join('')||'<p class="mut sm">无</p>'}</div>`;
-  $$('nav button').forEach(b=>b.classList.remove('on'));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s-search'));
+  document.body.classList.remove('gfull');$$('nav button').forEach(b=>b.classList.remove('on'));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s-search'));
 };
 
 // ---------- 页脚 ----------

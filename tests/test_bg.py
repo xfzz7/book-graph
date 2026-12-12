@@ -351,6 +351,9 @@ class TestAuditAndBuild(unittest.TestCase):
                     self.assertEqual(run, 0, f"{name} 含原文:{seg}")
             self.assertIn("c02-k1", html)
             self.assertNotIn("c02-p003", html)       # 段落编号对读者无意义,不进产物
+            self.assertIn("renderGraph", html)       # 关系图视图随页面带上
+            self.assertIn("```mermaid", md)          # Markdown 版带支柱结构图
+            self.assertRegex(md, r"T --> P1\[")
 
     def test_packets(self):
         with Work() as w:
