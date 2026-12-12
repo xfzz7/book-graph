@@ -1,6 +1,6 @@
 # Book Graph
 
-[在线试玩：这句话是作者的观点吗？](https://xfzz7.github.io/book-graph/)
+[在线试玩：这句话是作者的观点吗？](https://xfzz7.github.io/book-graph/) · [下载 Skill 安装包](https://github.com/xfzz7/book-graph/releases/download/0.2/nonfiction-book-graph-0.2.zip)
 
 **把一本非虚构书拆成可追溯的论证图，生成一份离线 HTML 导读和一份 Markdown 笔记。**
 
@@ -34,7 +34,7 @@ python3 scripts/bg.py build -w examples/mini/work -o work/guide
 
 Book Graph 是给 AI Agent 用的 [Skill](SKILL.md)。**Agent 负责阅读、转述和判断；Python 脚本负责分章、校验和导出。** 只运行 `prepare` 不会自动写出一份导读。
 
-将整个 `nonfiction-book-graph` 文件夹放进 Agent 的技能目录，或直接让能读写文件、运行 Python 的 Agent 打开仓库。把下面的路径换成你自己的：
+下载并解压 [精简安装包](https://github.com/xfzz7/book-graph/releases/download/0.2/nonfiction-book-graph-0.2.zip)，将整个 `nonfiction-book-graph` 文件夹放进 Agent 的技能目录，或直接让能读写文件、运行 Python 的 Agent 打开解压目录。安装包只含 Skill 运行文件；想跑上方的样书示例或参与开发，请克隆完整仓库。把下面的路径换成你自己的：
 
 ```text
 请按 SKILL.md 的流程，逐章精读 /path/to/book.epub，生成中文导读。
