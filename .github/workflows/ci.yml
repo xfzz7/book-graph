@@ -7,6 +7,11 @@ on:
     branches: [master]
     tags: ['[0-9]*.[0-9]*', 'v[0-9]*.[0-9]*']
   workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Optional version tag to create after CI passes (e.g. 0.2)'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -55,3 +60,26 @@ jobs:
             diff -u <(sed -E 's/( · 导读生成于 )[0-9]{4}-[0-9]{2}-[0-9]{2}$/\1<date>/' "$expected") \
                     <(sed -E 's/( · 导读生成于 )[0-9]{4}-[0-9]{2}-[0-9]{2}$/\1<date>/' "$f")
           done
+
+  create-tag:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.version_tag != ''
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the tested commit without creating a Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_TAG: ${{ inputs.version_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION_TAG" =~ ^v?[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Expected a numeric version such as 0.2 or v0.2.1."
+            exit 1
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$VERSION_TAG" -f sha="$GITHUB_SHA" \
+            --jq '.ref + " -> " + .object.sha'
