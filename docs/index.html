@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5ec">
+<title>这句话，作者赞同吗？ · Book Graph</title>
+<meta name="description" content="用《注意力的收支》试读 Book Graph：从一句摘录，追到作者的反驳、主张和依据，再回到原文。">
+<style>
+:root {
+  --paper:#f8f5ec; --ink:#173731; --muted:#55645a; --line:#c8cabd;
+  --accent:#ab4222; --orange:#e76134; --leaf:#fffcf4; --rule:#71867a;
+  --serif:Georgia,"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.65 var(--sans); }
+body, .sheet { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23173731' opacity='.043' filter='url(%23n)' d='M0 0h156v156H0z'/%3E%3C/svg%3E"); }
+.wrap { width:min(1160px,88%); margin:auto; display:flex; flex-direction:column; min-height:100vh; min-height:100svh }
+button,a { -webkit-tap-highlight-color:transparent; color:inherit; font:inherit; cursor:pointer; touch-action:manipulation }
+button { padding:0; border:0; background:none; text-align:inherit }
+a { text-decoration:none }
+a:hover,.reset:hover { color:var(--accent) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:5px }
+h1:focus { outline:none }
+h1,h2,p,blockquote,figure { margin:0 }
+svg { display:block }
+header,footer,.brand,nav,.link,.choices,.source,.outcome,.bar,.next { display:flex; align-items:center }
+header,footer,.outcome,.bar,.next { justify-content:space-between; gap:20px }
+header { border-bottom:1px solid var(--line); padding:23px 0 }
+.brand { white-space:nowrap; gap:11px; font:700 26px/1 var(--serif); letter-spacing:-.05em }
+nav { gap:30px }
+.link,.reset { display:inline-flex; align-items:center; gap:.55em; font-size:14px; line-height:1.5; font-weight:500 }
+.open { white-space:nowrap; background:var(--ink); color:var(--leaf); padding:12px 21px; border-radius:30px }
+.open:hover { background:#2b544b; color:white }
+main { flex:1; display:grid; align-items:center }
+#start { display:grid; grid-template-columns:45% 55%; align-items:center; padding:clamp(40px,6vh,82px) 0 }
+.pitch { padding-left:4%; position:relative; z-index:1 }
+.source { gap:8px; font-size:14px; font-weight:500; color:var(--muted) }
+.source svg { color:var(--accent) }
+.source span { padding-left:13px; border-left:1px solid var(--line); line-height:1 }
+#question { font:700 clamp(55px,6.75vw,92px)/1.22 var(--serif); letter-spacing:.015em; margin:28px 0 42px; position:relative }
+#question .ending { display:inline-block; position:relative }
+#question::before,#question .ending::after { position:absolute; font:700 .91em Georgia,serif; color:var(--orange); }
+#question::before { content:"“"; right:100%; margin-right:.08em; top:-.08em }
+#question .ending::after { content:"”"; left:101%; top:.06em }
+.inkline { position:absolute; width:104%; height:15%; left:-1.5%; top:98%; color:var(--orange); overflow:visible }
+.prompt { font-size:clamp(18px,1.6vw,22px); font-weight:600 }
+.choices { margin-top:19px; gap:13px }
+.choice { display:inline-flex; align-items:center; gap:14px; padding:13px 30px 13px 17px; background:var(--leaf); border:1px solid #8c9d90; border-radius:6px; font-weight:600; font-size:17px; line-height:1.5; white-space:nowrap }
+.choice span { display:inline-grid; place-items:center; border:1px solid var(--line); border-radius:50%; width:25px; height:25px; color:var(--muted); font:italic 16px Georgia,serif }
+.choice:hover,.choice:focus-visible { background:var(--ink); border-color:var(--ink); color:var(--paper) }
+.choice:hover span,.choice:focus-visible span { color:inherit }
+.illustration { width:105%; margin-left:-3.5%; pointer-events:none }
+footer { padding:23px 0 28px; border-top:1px solid var(--line); color:var(--muted); font-size:13px }
+footer nav { gap:24px; white-space:nowrap }
+footer .link { font-size:13px; color:var(--ink); min-height:32px }
+footer .link:hover { color:var(--accent) }
+#answer { padding:36px 0 }
+.outcome { align-items:flex-start; margin-bottom:26px }
+#result { font:700 clamp(27px,3vw,41px)/1.45 var(--serif) }
+.outcome p { margin-top:8px; color:var(--muted) }
+.reset { min-height:44px; white-space:nowrap }
+.investigate { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:start }
+.map { padding-top:10px }
+.map figcaption,.bar { font-weight:600; font-size:15px; line-height:1.6 }
+.map figcaption small { font-weight:400; margin-left:14px; color:var(--muted); font-size:13px }
+.chart { display:grid; grid-template-columns:minmax(0,1fr) clamp(56px,6vw,95px) minmax(0,1fr); grid-template-rows:1fr 76px 1fr; margin-top:22px }
+.node { display:flex; flex-direction:column; justify-content:center; gap:6px; border:1px solid #9faea1; border-radius:7px; padding:16px; min-height:114px; text-wrap:balance; font-weight:600; line-height:1.55; background:var(--leaf) }
+.node small { font-weight:500; color:var(--muted); font-size:13px }
+.node:hover { border-color:var(--ink); box-shadow:0 2px 0 var(--ink) }
+.node[aria-pressed="true"] { background:var(--ink); color:#fffdf5; border-color:var(--ink) }
+.node[aria-pressed="true"] small { color:#ffd2a6 }
+.edge { display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); font-size:13px; line-height:1 }
+.edge i { height:1px; background:currentColor; width:100%; position:relative; margin:8px 0 21px }
+.edge i::after { content:""; position:absolute; right:1px; top:-4px; width:8px; height:8px; transform:rotate(45deg); border-right:1.5px solid; border-top:1.5px solid }
+.rebuts { color:var(--accent) }
+.rebuts i { transform:rotate(180deg) }
+.down { grid-column:3; position:relative }
+.down::before { content:""; position:absolute; height:100%; width:1px; background:currentColor }
+.down::after { content:""; position:absolute; bottom:1px; width:8px; height:8px; transform:rotate(45deg); border-bottom:1.5px solid; border-right:1.5px solid }
+.down span { position:relative; background:var(--paper); padding:6px }
+.sheet { padding:26px 30px; background-color:var(--leaf); border:1px solid var(--line); border-radius:3px; box-shadow:0 4px 0 -1px var(--leaf),0 4px 0 var(--line),0 12px 30px -20px #1737314d }
+.bar { border-bottom:1px solid var(--line); padding-bottom:12px; gap:10px }
+.bar a { color:var(--accent); font-size:13px }
+blockquote { font:500 clamp(17px,1.35vw,19px)/1.95 var(--serif); margin:17px 0; min-height:7.8em }
+mark { background:#f9d8a7; color:inherit; box-decoration-break:clone; -webkit-box-decoration-break:clone }
+.annotation { font-size:15px; line-height:1.75; color:#3b5149; min-height:3.5em; border-left:2px solid var(--orange); padding-left:15px }
+.next { margin-top:31px }
+.next a:first-child { font-size:15px; text-decoration:underline; text-underline-offset:5px }
+@media (min-width:1500px) { .wrap { min-height:min(100svh,980px) } }
+@media (max-width:1000px) {
+  .wrap { width:90% }
+  .investigate { gap:3% }
+  .sheet { padding:21px }
+  .node { padding:13px; font-size:15px }
+  .choice { padding:12px 22px 12px 13px; gap:9px }
+}
+@media (max-width:790px) {
+  .wrap { width:min(90%,580px) }
+  header { padding:16px 0; gap:6px }
+  .brand { font-size:23px; gap:7px }
+  .brand svg { width:30px }
+  nav { gap:15px }
+  .github span { display:none }
+  .github { padding:10px 2px }
+  .open { padding:10px 15px; font-size:14px }
+  #start { grid-template-columns:1fr; padding:36px 0 16px }
+  .pitch { padding:0; text-align:center }
+  .source,.choices { justify-content:center }
+  #question { font-size:clamp(49px,13.8vw,69px); margin:17px auto 25px; width:max-content; line-height:1.16 }
+  .source { font-size:13px; gap:6px }
+  .choices { margin-top:13px }
+  .choice { padding:12px 21px 12px 14px; font-size:16px }
+  .illustration { width:100%; margin:14px auto 0; max-width:435px }
+  footer { flex-direction:column; gap:6px; text-align:center; padding:17px 0 }
+  #answer { padding:23px 0 }
+  .outcome { gap:5px; position:relative; margin-bottom:19px }
+  .outcome p { font-size:14px; line-height:1.7; margin-top:6px }
+  #result { font-size:clamp(18px,5.4vw,28px); padding-right:76px }
+  .reset { position:absolute; right:0; top:-6px; font-size:13px; gap:4px }
+  .investigate { grid-template-columns:1fr; gap:19px }
+  .map { padding:0 }
+  .chart { grid-template-rows:1fr 51px 1fr; grid-template-columns:minmax(0,1fr) 47px minmax(0,1fr); margin-top:11px }
+  .node { font-size:14px; padding:11px; min-height:85px; gap:3px }
+  .edge,.node small { font-size:12px }
+  .sheet { padding:15px 17px 18px }
+  .bar { padding-bottom:9px }
+  blockquote { font-size:16px; line-height:1.85; min-height:0; margin:12px 0 }
+  .annotation { font-size:14px; padding-left:11px; min-height:0 }
+  .next { margin-top:23px }
+  .next a:first-child { font-size:14px }
+}
+@media (max-width:435px) {
+  header .verb { display:none }
+  .outcome p,footer p { text-wrap:balance }
+}
+@media (max-width:365px) {
+  .reset { font-size:12px }
+  .open svg { width:15px }
+  header .open { gap:4px; padding:10px }
+  #result { font-size:18px }
+  .brand { font-size:20px }
+  .brand svg { width:26px }
+  .open { padding:10px 12px; font-size:13px }
+  nav { gap:10px }
+  .node { font-size:13px; padding:8px }
+  .map figcaption small { margin-left:7px; font-size:12px }
+  .choice { padding:11px 17px 11px 12px }
+  .bar,.bar a { font-size:12px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .choice,.node,.open { transition:background .18s,color .18s,box-shadow .18s,border-color .18s }
+  #answer:not([hidden]) { animation:appear .26s ease-out }
+  @keyframes appear { from { opacity:0; transform:translateY(5px) } to { opacity:1; transform:translateY(0) } }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="arrow" viewBox="0 0 20 20"><path d="M2.5 10h15M11 4l6.5 6L11 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></symbol>
+    <symbol id="jump" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./" aria-label="Book Graph 首页">
+      <svg width="38" height="34" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+        <path d="M1 10q11 1 17.5 10v14Q11 26 1 25zm38 0q-11 1-17.5 10v14Q29 26 39 25z" fill="currentColor"/>
+        <path d="M9 4q7 2 11 11Q23 7 31 4" stroke="currentColor" stroke-width="1.7"/>
+        <circle cx="20" cy="4" r="3.25" fill="#e76134"/>
+      </svg>
+      Book Graph
+    </a>
+    <nav aria-label="项目与导读">
+      <a class="github link" aria-label="GitHub 仓库" href="https://github.com/xfzz7/book-graph">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.5 4.9 18.5 5.2 18.5 5.2c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="link open" href="./demo.html"><span><span class="verb">打开</span>完整导读</span> <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section id="start" aria-labelledby="question">
+      <div class="pitch">
+        <p class="source">
+          <svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path fill="currentColor" d="M1 1h12v16l-6-4-6 4z"/></svg>
+          《注意力的收支》<span>第一章　透支</span>
+        </p>
+        <h1 id="question" tabindex="-1">热爱可以<br><span class="ending">战胜疲劳<svg class="inkline" viewBox="0 0 360 18" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="M2 12Q132-5 314 6l44 6q-23-2-87-2Q146 4 2 17Z"/><path d="M23 17Q181 1 337 14Q167 5 23 18Z"/></svg></span></h1>
+        <p class="prompt" id="prompt">作者认同这句话吗？</p>
+        <div class="choices" role="group" aria-labelledby="prompt">
+          <button class="choice" id="yes"><span aria-hidden="true">A</span>认同</button>
+          <button class="choice" id="no"><span aria-hidden="true">B</span>不认同</button>
+        </div>
+        <noscript>请启用 JavaScript 试玩，或直接<a href="https://github.com/xfzz7/book-graph/blob/0.2/examples/mini/book.txt#L13">查看原文第 4 段</a>。</noscript>
+      </div>
+      <svg class="illustration" viewBox="0 0 640 508" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M0 0V4" stroke="#173731" stroke-width="1.2"/></pattern>
+          <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r=".9" fill="#173731"/></pattern>
+          <pattern id="grain" width="3.1" height="3.1" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)"><path d="M0 0V3.1" stroke="#f8f5ec" stroke-width=".9" opacity=".5"/></pattern>
+          <path id="spark" d="M0-13Q1-1 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-13Z" fill="#173731"/>
+          <path id="type-left" d="M135 242Q231 231 306 298M132 250Q226 239 305 305M128 258Q223 246 304 312M124 266Q217 254 304 319M120 274Q212 261 258 287M112 291Q199 273 302 341M108 300Q193 281 301 349M104 308Q189 289 300 356M100 317Q197 300 251 333"/>
+          <path id="type-right" d="M359 292Q441 216 510 225M360 300Q444 226 515 234M361 308Q446 235 520 243M362 316Q449 244 525 252M363 324Q422 272 470 265M365 340Q455 272 541 280M367 349Q458 282 546 289M369 357Q460 292 551 299M371 366Q451 311 505 309"/>
+        </defs>
+        <!-- A single line of type opens into a network above the book. -->
+        <circle cx="345" cy="228" r="197" stroke="#8a9886" stroke-width=".8" stroke-dasharray="2 5"/>
+        <circle cx="345" cy="228" r="176" stroke="#adbaaa" stroke-width=".8"/>
+        <circle cx="365" cy="183" r="108" fill="#ee7142"/>
+        <circle cx="365" cy="183" r="108" fill="url(#grain)"/>
+        <path d="M72 176Q215 16 417 277M200 304C162 233 261 117 374 132S527 202 564 92" stroke="#39594d" stroke-width="1.3" stroke-dasharray="3 5"/>
+        <g fill="#173731">
+          <circle cx="72" cy="176" r="3"/>
+          <circle cx="564" cy="92" r="3.2"/>
+          <circle cx="483" cy="68" r="3"/>
+          <circle cx="136" cy="142" r="3"/>
+          <circle cx="232" cy="71" r="3"/>
+          <circle cx="582" cy="230" r="3"/>
+        </g>
+        <use href="#spark" x="124" y="88"/><use href="#spark" x="550" y="178"/><use href="#spark" x="292" y="48"/>
+        <path d="M72 245v14m-7-7h14m511-103v12m-6-6h12M234 159v12m-6-6h12" stroke="#173731" stroke-width="1.5"/>
+        <!-- Shadow, cloth cover, page edges, ribbon. -->
+        <path d="M47 383 291 480Q326 498 377 476L623 371 420 345Z" fill="url(#dots)" opacity=".6"/>
+        <g stroke="#163a32" stroke-width="2" stroke-linejoin="round">
+          <path d="M30 361 138 232 325 286 523 217 615 351 614 366 362 462Q329 489 295 465L31 375Z" fill="#173731"/>
+          <path d="M30 361 131 219 326 277 529 208 615 351 361 450Q327 475 294 451Z" fill="#406054"/>
+          <path d="M48 348 131 221Q207 199 324 278Q437 178 529 210L597 335 596 348Q468 366 350 437Q329 451 309 439Q207 376 47 362Z" fill="#f8f1d9"/>
+          <path d="M47 333Q212 315 326 432Q451 325 595 321L596 348Q472 366 349 438Q329 451 307 438Q178 370 47 362Z" fill="url(#hatch)" stroke-width="1"/>
+          <path d="M46 350Q175 332 327 435Q481 327 597 337M46 355Q174 345 326 440Q485 336 597 342" stroke-width="1"/>
+          <path d="M184 363Q166 390 132 412L163 413 175 434Q197 413 215 374Z" fill="#ef6c38"/>
+          <path d="M46 341 121 211Q222 188 325 273Q416 174 535 197L596 325Q473 328 329 433Q204 327 46 341Z" fill="#f9f6e9"/>
+          <path d="M65 330 126 206Q233 187 325 273Q412 172 530 190L582 314Q453 311 329 433Q211 320 65 330Z" fill="#e2e4cf"/>
+          <path d="M84 320 131 203Q233 180 325 273Q416 168 525 183L569 302Q451 301 329 433Q221 316 84 320Z" fill="url(#hatch)"/>
+          <path d="M67 337 136 198Q224 180 325 273Q420 168 517 188L584 316Q467 306 329 433Q207 323 67 337Z" fill="#fffdf2"/>
+          <path d="M325 273 329 433Q305 357 288 244Z" fill="#e7e6d7" stroke="none"/>
+          <path d="M325 273 329 433Q337 323 364 236Z" fill="url(#hatch)" stroke="none"/>
+          <path d="m325 273 4 160"/>
+          <g stroke-width="1.55" opacity=".83"><use href="#type-left"/><use href="#type-right"/></g>
+          <path d="M139 226Q206 219 235 237M371 263Q436 208 489 206" stroke-width="5"/>
+          <path d="M156 268Q208 271 240 289M420 269Q462 249 509 252" stroke="#ea6737" stroke-width="6"/>
+        </g>
+        <!-- Curved edges and open nodes lead back to two passages. -->
+        <g stroke="#173731" stroke-width="2.6">
+          <path d="M199 277C165 245 140 201 168 155S299 155 338 205C379 268 456 233 476 251"/>
+          <path d="M338 205C295 129 380 103 425 117S469 196 476 251"/>
+          <path d="M338 205C239 259 260 172 245 120S192 67 168 155"/>
+          <g fill="#fffaf0">
+            <circle cx="168" cy="155" r="13"/>
+            <circle cx="425" cy="117" r="11"/>
+            <circle cx="338" cy="205" r="24"/>
+            <circle cx="199" cy="277" r="6"/>
+            <circle cx="476" cy="251" r="6"/>
+          </g>
+          <circle cx="338" cy="205" r="14" fill="#173731"/>
+          <circle cx="245" cy="120" r="8" fill="#f57642"/>
+        </g>
+      </svg>
+    </section>
+    <section id="answer" aria-labelledby="result" hidden>
+      <div class="outcome">
+        <div>
+          <h1 id="result" tabindex="-1"></h1>
+          <p>“有人会说”引出了别人的观点。读到“但它解释不了”，才听见作者的声音。</p>
+        </div>
+        <button class="reset" id="reset"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1.5 7M3 3v5h5"/></svg>再试一次</button>
+      </div>
+      <div class="investigate">
+        <figure class="map">
+          <figcaption>这段话的论证关系 <small>点选节点，对照原文</small></figcaption>
+          <div class="chart">
+            <button class="node" aria-pressed="true" aria-controls="excerpt" data-id="k6"><small>反方观点</small>热爱可以战胜疲劳</button>
+            <div class="edge rebuts" aria-hidden="true">反驳<i></i></div>
+            <button class="node" aria-pressed="false" aria-controls="excerpt" data-id="k7"><small>作者反问</small>为何最投入的人先垮掉？</button>
+            <div class="edge down" aria-hidden="true"><span>支持</span></div>
+            <button class="node" aria-pressed="false" aria-controls="excerpt" data-id="k5"><small>受访的 47 人中</small>39 人在加班时提不起劲</button>
+            <div class="edge" aria-hidden="true">支持<i></i></div>
+            <button class="node" aria-pressed="false" aria-controls="excerpt" data-id="k1"><small>作者主张</small>厌倦是注意力透支的警报</button>
+          </div>
+        </figure>
+        <article class="sheet" aria-live="polite" aria-atomic="true" id="excerpt">
+          <div class="bar">
+            <h2 style="font:inherit">原文对照</h2>
+            <a class="link" id="source-link" href="https://github.com/xfzz7/book-graph/blob/0.2/examples/mini/book.txt#L13"><span id="location"></span> <svg width="13" height="13" aria-hidden="true"><use href="#jump"/></svg></a>
+          </div>
+          <blockquote id="paragraph"></blockquote>
+          <p class="annotation" id="explanation"></p>
+        </article>
+      </div>
+      <div class="next">
+        <a href="./demo.html#graph">查看全书关系图</a>
+        <a class="link open" href="./demo.html#chapters">进入逐章导读 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>《注意力的收支》是 Book Graph 的原创示例，文中数据仅用于演示。</p>
+    <nav aria-label="示例资料">
+      <a class="link" href="https://github.com/xfzz7/book-graph/blob/0.2/examples/mini/book.txt">读示例原文 <svg width="13" height="13" aria-hidden="true"><use href="#jump"/></svg></a>
+      <a class="link" href="./demo.html" download="注意力的收支_导读.html">下载离线导读 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1v10m-4-4 4 4 4-4M2 12v2h12v-2"/></svg></a>
+    </nav>
+  </footer>
+</div>
+<script>
+  // Only the two paragraphs that the four claims in examples/mini/work/notes/c02.json cite.
+  const paragraphs = {
+    3: "账户见底之后,大脑会用最省力的方式保护自己——把一切需要投入注意力的事情都标记为“讨厌”。所以厌倦不是原因,而是结果,是透支之后的报警信号。我访谈过的四十七位程序员里,有三十九位在高强度加班期描述过这种“什么都不想碰”的状态。",
+    4: "当然,有人会说,热爱可以战胜疲劳,真正热爱工作的人不会厌倦。这种说法很励志,但它解释不了为什么最投入的人往往最先垮掉。投入越深,支出越快,这恰恰是透支模型所预言的。"
+  };
+  const notes = {
+    k6:[4,"热爱可以战胜疲劳","单看这八个字，容易把别人的看法当成作者的主张。下一句，就是作者给出的反驳。"],
+    k7:[4,"最投入的人往往最先垮掉","这个反问既反驳了“热爱就不会厌倦”，也支持作者的解释：投入越深，注意力消耗越快。"],
+    k5:[3,"四十七位程序员里,有三十九位","这组访谈支持“加班时容易厌倦”，却不能单独证明原因就是注意力透支。睡眠不足也可能解释它。"],
+    k1:[3,"厌倦不是原因,而是结果","作者把注意力比作账户。厌倦就像余额不足的警报，不能据此断定一个人不热爱工作。"]
+  };
+  const byId = id => document.getElementById(id);
+  const nodes = document.querySelectorAll(".node");
+  function inspect(id) {
+    const [n,quote,note] = notes[id];
+    const [before,after] = paragraphs[n].split(quote);
+    const mark = document.createElement("mark");
+    mark.textContent = quote;
+    byId("paragraph").replaceChildren(before,mark,after);
+    byId("location").textContent = "第一章 透支 · 第 " + n + " 段";
+    byId("source-link").hash = n === 4 ? "L13" : "L11";
+    byId("explanation").textContent = note;
+    nodes.forEach(node => node.setAttribute("aria-pressed",String(node.dataset.id === id)));
+  }
+  function reveal(agreed) {
+    byId("result").textContent = agreed ? "恰好相反，作者在反驳它。" : "答对了，作者在反驳它。";
+    inspect("k6");
+    byId("start").hidden = true;
+    byId("answer").hidden = false;
+    byId("result").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  byId("yes").onclick = () => reveal(true);
+  byId("no").onclick = () => reveal(false);
+  nodes.forEach(node => node.onclick = () => inspect(node.dataset.id));
+  byId("reset").onclick = () => {
+    byId("answer").hidden = true;
+    byId("start").hidden = false;
+    byId("question").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  };
+</script>
+</body>
+</html>
