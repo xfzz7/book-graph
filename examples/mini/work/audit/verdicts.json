@@ -1,0 +1,122 @@
+[
+ {
+  "id": "thesis",
+  "hash": "27c4dec45cb5ee87fa907926fda79e92248b44edc4604db429b3e63be14b3d06",
+  "verdict": "ok",
+  "note": "三章依次说明支出、进账和提前观察余额，未把热爱当成解法。"
+ },
+ {
+  "id": "P1",
+  "hash": "7bca35e76f97643d7c5e99d118c061eea2cc3d6e4390f626bac37941baa63279",
+  "verdict": "ok",
+  "note": "c02-k1 与 k2 分别给出警报和账户机制。"
+ },
+ {
+  "id": "P2",
+  "hash": "b9aee17e24b15635df4df36cb2ca149a5d2aa85c854a57e8e2f408ced6ad6d7a",
+  "verdict": "ok",
+  "note": "c03-k1 与 k2 给出连续时间和自发专注的解释。"
+ },
+ {
+  "id": "P3",
+  "hash": "e38a2b743ce8a7b2358a700a6b04ca8a39b921bfa0a9c46395fa0b55cd4b1a88",
+  "verdict": "ok",
+  "note": "c04-k1 与 k2 区分记录方式和预警用途。"
+ },
+ {
+  "id": "c02-k1",
+  "hash": "5d8ace140782939342fbe9350d25e0c8d086d49b6466c873b8f6a346bbb00ef4",
+  "verdict": "ok",
+  "note": "p003 把厌倦写成透支后的结果。"
+ },
+ {
+  "id": "c02-k2",
+  "hash": "42c10f4edf6b507fa455fdc1888d2ecca8b37853a64b815ec2f615ac4b61b35e",
+  "verdict": "ok",
+  "note": "p002 说明打断和强迫集中都在消耗资源。"
+ },
+ {
+  "id": "c03-k1",
+  "hash": "bcc882a589812df160f81fcd86aebbdbd8f39a8b3631c78ff47b76a3e5821c80",
+  "verdict": "ok",
+  "note": "p001 明确指出连续时间属于被低估的进账来源。"
+ },
+ {
+  "id": "c03-k2",
+  "hash": "1c8ba69ced7f5b30edadb26d2e1a5442e4b8154622d854dcd456a6b5339094e3",
+  "verdict": "ok",
+  "note": "p002 对比两种专注，解释压制冲动的成本。"
+ },
+ {
+  "id": "c04-k1",
+  "hash": "e5650dfc6c21829957fe078035cb86bf49e16af1198e7caddfe45436e5f31d9e",
+  "verdict": "ok",
+  "note": "p001 给出了每天结束时用一分钟的做法。"
+ },
+ {
+  "id": "c04-k2",
+  "hash": "1bc5125f3a413ec165f0c1793e9ff52b245b6f86f94941cf7ea51001aa636d45",
+  "verdict": "ok",
+  "note": "p002 强调预警而非精确计算。"
+ },
+ {
+  "id": "c02-k6",
+  "hash": "4c1481090452778bc5b2860ee82ffa82c8a53fdd5f509a5ea454b48f61d38067",
+  "verdict": "ok",
+  "note": "p004 先引述反方再反驳，counter 归类正确。"
+ },
+ {
+  "id": "c03-k3",
+  "hash": "773a83f0d92c9ef6ccad882c9e3aba15c2be7ad33fa25b8a29ccaf0252a52563",
+  "verdict": "ok",
+  "note": "p002 说约 20 分钟，并说明打断后重新计时。"
+ },
+ {
+  "id": "c02-k5",
+  "hash": "5e87b6d19f8ee26dd88ca06ac0486953b72cff025df7f05d3c568efeeabbd32c",
+  "verdict": "ok",
+  "note": "p003 访谈人数为 47，出现该状态的为 39。"
+ },
+ {
+  "id": "c02-k4",
+  "hash": "4c92b5526561979d5c95971be028bdf63952bb23f6f22da72402c82593ee1875",
+  "verdict": "ok",
+  "note": "p001 说明连续加班三个月后连下棋也不想。"
+ },
+ {
+  "id": "c03-k5",
+  "hash": "9b023861641e0877435deaa184b37d391de0b52db987cd018e9329742033ba08",
+  "verdict": "ok",
+  "note": "p004 明确写有选择用途的前提。"
+ },
+ {
+  "id": "c04-k3",
+  "hash": "29d1da01f36b328d84fa64f6feda5ee5c4d19dfd93beb09dca4b90b86baaa53f",
+  "verdict": "ok",
+  "note": "p002 把连续三天下降作为行动条件。"
+ },
+ {
+  "id": "c02-k3",
+  "hash": "8cb2fc15f283afbf677e6cf626579c575c5a1da2fa726fa89da3c089d47a559a",
+  "verdict": "ok",
+  "note": "p003 的保护机制指向所有费神的事情。"
+ },
+ {
+  "id": "c04-k4",
+  "hash": "437e620d36c2c9c6cc37fccdb8ae73fb8fd620bf37df83a58cefd9b1c24666d8",
+  "verdict": "ok",
+  "note": "p003 区分个人调节与改变工作要求。"
+ },
+ {
+  "id": "c02-k7",
+  "hash": "0ec7df9ba4ac66f0c8a2b5ec96098fe117e094fb63289294d0e78e63e14584ea",
+  "verdict": "ok",
+  "note": "p004 作者以最投入的人也会垮掉来反驳。"
+ },
+ {
+  "id": "c03-k4",
+  "hash": "bb5378fabd1afdb485f29791d81e3c8e031c342bf56e86e8496f7b52cf01e94f",
+  "verdict": "ok",
+  "note": "p003 为设计师半年后的自述，未当作实验证明。"
+ }
+]

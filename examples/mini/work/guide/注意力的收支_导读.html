@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《注意力的收支》导读</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fffdf8;--ink:#23211d;--mut:#77726a;--line:#e2ddd2;--acc:#a8452c;--accbg:#f6e9e3;
+--claim:#a8452c;--reason:#35607f;--evidence:#5d7a45;--method:#8a6a1f;--caveat:#7b5a8c;--counter:#8b8b8b;--ok:#4c7a4c;--warn:#b0761f}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#242320;--ink:#e9e5dc;--mut:#9c968a;--line:#3a3833;--acc:#e08a6d;--accbg:#3a2a24;
+--claim:#e08a6d;--reason:#7fb0d6;--evidence:#9cc07c;--method:#d8b25c;--caveat:#b99acb;--counter:#a0a0a0;--ok:#8fc08f;--warn:#d9a54f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 20px 0}
+.hrow{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;max-width:1080px;margin:0 auto}
+h1{font-size:19px;margin:0;font-weight:700}.by{color:var(--mut);font-size:13px}
+nav{display:flex;gap:2px;max-width:1080px;margin:8px auto 0;overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);font:inherit;font-size:15px;padding:7px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+nav small{font-size:11px;opacity:.7;margin-left:3px}
+#search{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:14px;width:190px}
+main{max-width:1080px;margin:0 auto;padding:22px 20px 90px}
+section{display:none}section.on{display:block}
+h2{font-size:17px;margin:30px 0 10px;padding-left:10px;border-left:3px solid var(--acc)}h2:first-child{margin-top:0}
+h2 small,.hint{font-weight:400;color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}
+.lead{font-size:13px;color:var(--mut);letter-spacing:.06em;margin-bottom:2px}
+.thesis{font-size:21px;line-height:1.6;font-weight:650}
+.q{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.pill{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:9px;border:1px solid currentColor;margin-right:5px;white-space:nowrap;vertical-align:1px}
+.k-claim{color:var(--claim)}.k-reason{color:var(--reason)}.k-evidence{color:var(--evidence)}.k-method{color:var(--method)}.k-caveat{color:var(--caveat)}.k-counter{color:var(--counter)}
+.pid{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:0 6px;margin-right:6px;line-height:1.6}
+.mut{color:var(--mut)}.sm{font-size:13.5px}
+.pcard h3{margin:0 0 4px;font-size:16px}.pcard p{margin:4px 0}
+.chips span{display:inline-block;font-size:12px;background:var(--accbg);border-radius:8px;padding:0 8px;margin:2px 4px 2px 0}
+.chips .none{background:none;border:1px dashed var(--warn);color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:12.5px;white-space:nowrap}
+td.dots{white-space:nowrap}
+.dot{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;font-size:10px;font-weight:700;margin-right:2px;background:var(--line);color:transparent}
+.dot.on{background:var(--acc);color:#fff}
+.pr{font-size:12px;padding:1px 8px;border-radius:9px;white-space:nowrap}
+.pr-must{background:var(--acc);color:#fff}.pr-skim{background:var(--accbg);color:var(--acc)}.pr-skip{background:var(--line);color:var(--mut)}
+.bar{height:5px;background:var(--line);border-radius:3px;min-width:50px}.bar i{display:block;height:5px;background:var(--mut);border-radius:3px}
+a,.lk{color:var(--acc);cursor:pointer;text-decoration:none}.lk:hover{text-decoration:underline}
+/* 论证树 */
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:13.5px;color:var(--mut)}
+.tools button,.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 11px;font:inherit;font-size:13.5px;cursor:pointer}
+.tools button.on,.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--line)}
+.tree>ul{padding-left:0;border:0}
+.node{margin:5px 0}
+.nrow{display:flex;gap:6px;align-items:flex-start;padding:5px 8px;border-radius:8px;cursor:pointer}
+.nrow:hover{background:var(--accbg)}
+.tw{flex:none;width:16px;color:var(--mut);font-size:12px;line-height:28px;user-select:none}
+.rel{flex:none;font-size:12px;color:var(--mut);line-height:28px;white-space:nowrap}
+.ntext{flex:1}.w-core>.nrow .ntext{font-weight:600}.w-detail>.nrow .ntext{color:var(--mut);font-size:14.5px}
+.chtag{font-size:12px;color:var(--mut);white-space:nowrap;margin-left:6px}
+.node.closed>ul{display:none}
+.root>.nrow{background:var(--card);border:1px solid var(--line)}
+/* 逐章 */
+.two{display:grid;grid-template-columns:230px 1fr;gap:20px}
+.side{position:sticky;top:104px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;font-size:14px}
+.side div{padding:5px 9px;border-radius:8px;cursor:pointer;display:flex;gap:6px;justify-content:space-between}
+.side div.on{background:var(--accbg);color:var(--acc);font-weight:600}.side div.skipd{color:var(--mut);cursor:default;font-size:12.5px}
+.claim{padding:8px 10px;border-radius:8px;cursor:pointer;margin:2px 0}
+.claim:hover{background:var(--accbg)}.claim.w-core{font-weight:600}.claim.w-detail{color:var(--mut);font-size:14.5px}
+.loc{font-size:12.5px;color:var(--mut);font-weight:400}
+/* 抽屉 */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,94vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.12);z-index:40;transform:translateX(105%);transition:transform .18s;overflow:auto;padding:18px 20px 60px}
+#drawer.on{transform:none}
+#drawer .x{position:absolute;right:14px;top:10px;font-size:22px;cursor:pointer;color:var(--mut);border:0;background:none}
+#drawer h4{margin:18px 0 4px;font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.05em}
+#drawer .big{font-size:17px;font-weight:600;line-height:1.65;margin:8px 0}
+.quote{border-left:3px solid var(--line);padding:2px 10px;color:var(--mut);font-size:14px}
+.rl{padding:5px 0;border-bottom:1px dashed var(--line);font-size:14.5px;cursor:pointer}.rl:hover{color:var(--acc)}
+/* 概念 审视 自测 */
+.cterm{font-size:16.5px;font-weight:650}
+.vs{font-size:14px;margin-top:6px;padding:6px 10px;background:var(--accbg);border-radius:8px}
+.notice{font-size:13.5px;background:var(--accbg);border-radius:10px;padding:9px 13px;margin:8px 0 14px}
+.qa{cursor:pointer}.qa .ans{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.qa.open .ans{display:block}.qa .try{font-size:13px;color:var(--mut)}
+.qa.open .try{display:none}
+.rate{margin-top:8px;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.rate button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer}
+.rate button.on.y{background:var(--ok);color:#fff;border-color:var(--ok)}.rate button.on.n{background:var(--warn);color:#fff;border-color:var(--warn)}
+.prog{font-size:13.5px;color:var(--mut)}
+mark{background:#ffe08a;color:#222;border-radius:3px}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:12.5px;line-height:1.7}
+/* 关系图 */
+:root{--lk-supports:#4c7a4c;--lk-causes:#a8452c;--lk-requires:#b0761f;--lk-refines:#35607f;--lk-rebuts:#b3382c;--lk-limits:#7b5a8c;--lk-applies:#2f7f7a}
+@media(prefers-color-scheme:dark){:root{--lk-supports:#8fc08f;--lk-causes:#e08a6d;--lk-requires:#d9a54f;--lk-refines:#7fb0d6;--lk-rebuts:#e5786b;--lk-limits:#b99acb;--lk-applies:#6cc0b8}}
+.gwrap{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;touch-action:none;height:max(440px,calc(100vh - 250px));cursor:grab}
+.gwrap.drag{cursor:grabbing;user-select:none}
+.gin{position:absolute;left:0;top:0;transform-origin:0 0}
+.gin svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.gn{position:absolute;box-sizing:border-box;border:1px solid var(--line);border-left:4px solid var(--kc,var(--mut));background:var(--bg);border-radius:9px;padding:3px 8px;font-size:12.5px;line-height:1.45;overflow:hidden;cursor:pointer;color:var(--ink)}
+.gn .gt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.gn .kt{color:var(--kc);font-weight:700;margin-right:4px}
+.gn.k-claim{--kc:var(--claim)}.gn.k-reason{--kc:var(--reason)}.gn.k-evidence{--kc:var(--evidence)}.gn.k-method{--kc:var(--method)}.gn.k-caveat{--kc:var(--caveat)}.gn.k-counter{--kc:var(--counter)}
+.gn.w-core{font-weight:600;border-color:var(--kc);border-left-width:5px}.gn.w-detail{font-size:12px;color:var(--mut)}
+.gn.k-counter{border-style:dashed;border-left-style:solid}
+.gn.ghost{border-style:dashed;opacity:.55}
+.gn.vr{background:var(--accbg);border:1px solid var(--acc);border-left:4px solid var(--acc);font-weight:600;cursor:default}
+.gn.vr.pk{cursor:pointer}
+.gn.sel{outline:2px solid var(--acc);outline-offset:1px;z-index:3}
+.gn.dim,.ge.dim,.gl.dim{opacity:.13}
+.gn:hover{z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.ge{fill:none;stroke-width:1.4;opacity:.7}.ge.hl{opacity:1;stroke-width:2.2}
+.ge-virtual{stroke:var(--acc);stroke-dasharray:5 3;stroke-width:1.8;opacity:.6}.ge-virtual.hl{opacity:1;stroke-width:2.6}
+.ge-supports{stroke:var(--lk-supports)}.ge-causes{stroke:var(--lk-causes)}.ge-requires{stroke:var(--lk-requires)}.ge-refines{stroke:var(--lk-refines)}
+.ge-rebuts{stroke:var(--lk-rebuts);stroke-dasharray:6 4}.ge-limits{stroke:var(--lk-limits);stroke-dasharray:2 3}.ge-applies{stroke:var(--lk-applies)}
+.gl{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;display:none;text-anchor:middle}
+.gl.hl{display:block}
+.gmapedge{stroke:var(--acc);fill:none;opacity:.5}.gmapedge.hl{opacity:.95}
+.garc{fill:none;stroke:var(--mut);opacity:.5;pointer-events:stroke;cursor:pointer}.garc:hover,.garc.hl{opacity:1;stroke:var(--acc)}
+.gc{position:absolute;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:4px 7px;font-size:12px;line-height:1.4;cursor:pointer;overflow:hidden}
+.gc.sel{outline:2px solid var(--acc)}.gc.dim{opacity:.25}.gc .gt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.gp{position:absolute;box-sizing:border-box;border:1px solid var(--acc);background:var(--accbg);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.5;cursor:pointer;overflow:hidden}
+.gp.sel{outline:2px solid var(--acc)}.gp.dim{opacity:.3}
+.gp .gt,.gtop .gt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gtop{position:absolute;box-sizing:border-box;border:2px solid var(--acc);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:650;line-height:1.5;font-size:14.5px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12.5px;color:var(--mut);margin:0 0 8px}
+.lgd svg{vertical-align:middle;margin-right:3px}
+.gpanel.full{position:fixed;inset:0;z-index:30;background:var(--bg);padding:12px 18px;display:flex;flex-direction:column}
+.gpanel.full .gwrap{flex:1;height:auto;min-height:0}.gpanel.full #ginfo{max-height:24vh;overflow:auto}body.gfull{overflow:hidden}
+.tools select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:13.5px;max-width:260px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.side{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}#search{width:100%;margin:6px 0 0}body{font-size:15.5px}.hidem{display:none}}
+@media print{header,#drawer,.tools,.side{display:none}section{display:block!important}#s-graph{display:none!important}.qa .ans{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1 id="title"></h1><span class="by" id="by"></span><input id="search" placeholder="搜索全部内容…" autocomplete="off"></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<aside id="drawer"><button class="x" onclick="closeDrawer()">×</button><div id="dbody"></div></aside>
+<script>
+const D={"meta": {"title": "注意力的收支", "author": "佚名", "chars": 999, "generated": "2026-12-13", "stats": {"claims": 16, "links": 18, "concepts": 4, "chapters": 3, "warnings": 0, "quote_pct": 18.57, "audit": {"done": true, "total": 20, "ok": 20, "fixed": 0, "open": 0}}}, "labels": {"kind": {"claim": "主张", "reason": "理由", "evidence": "证据", "method": "方法", "caveat": "限定", "counter": "对手观点"}, "weight": {"core": "主干", "support": "支撑", "detail": "细节"}, "ev": {"study": "对照研究/实验", "data": "统计数据", "case": "案例", "anecdote": "轶事/个人经历", "authority": "引用权威", "analogy": "类比", "reasoning": "推演/思想实验"}, "link": {"supports": "支持", "causes": "导致", "requires": "以…为前提", "refines": "细化/修订", "rebuts": "反驳", "limits": "限定", "applies": "落实"}, "priority": {"must": "精读", "skim": "略读", "skip": "可跳过"}, "crit": {"strength": "扎实之处", "assumption": "隐含假设", "gap": "论证缺口", "objection": "可能的反驳", "scope": "适用边界"}, "level": {"recall": "回忆", "explain": "解释", "apply": "应用", "evaluate": "评判"}}, "book": {"question": "人为什么会对工作(乃至一切费神的事)感到厌倦,又该怎么应对?", "thesis": "厌倦不是态度问题,而是注意力账户被透支后的迟到警报;应对之道是增加进账并提前监测余额,而不是要求自己更热爱。", "abstract": "作者把注意力比作有收有支的账户。长期只出不进,账户见底,大脑就把所有费神的事标记为讨厌,这就是厌倦。恢复的关键来源之一是可以自主支配、不被打断的整块时间,因为自发的专注是进账而非支出。据此作者提出每天给注意力记账,在余额连续下降时提前干预。他同时承认,当工作要求本身超出常人负荷时,个人调节只能延缓。", "book_type": "论证 + 方法:先提出解释模型,再由模型推出做法", "pillars": [{"id": "P1", "title": "厌倦是透支的结果", "statement": "厌倦是注意力只出不进、账户见底之后的警报,而不是不够热爱。", "how": "它把问题从“态度”改写成“收支”,后面的恢复和记账才有意义。", "claims": ["c02-k1", "c02-k2"], "depends_on": [], "chapters": ["c02", "c03"], "evidence": {"anecdote": 2, "data": 1}}, {"id": "P2", "title": "自主的整块时间是进账", "statement": "能自己决定用途、不被打断的整块时间可以恢复注意力,因为自发的专注不产生内耗。", "how": "说明账户不仅能少花,还能补充,给出了干预的抓手。", "claims": ["c03-k1", "c03-k2"], "depends_on": ["P1"], "chapters": ["c03"], "evidence": {"anecdote": 1}}, {"id": "P3", "title": "记账把警报提前", "statement": "每天回看注意力的收支,可以在厌倦出现之前发现透支并及时安排恢复。", "how": "把前两根支柱变成日常可执行的做法,完成从解释到行动的闭环。", "claims": ["c04-k1", "c04-k2"], "depends_on": ["P1", "P2"], "chapters": ["c04"], "evidence": {}}], "concepts": [{"term": "透支模型", "def": "把注意力看作有收有支的账户:支出长期大于进账就会见底,厌倦是见底之后的警报。", "aka": ["账户模型"], "evolution": "", "vs": [], "chapters": ["c02"]}, {"term": "自发的专注", "def": "出于自己的选择进入的专注,不必压制逃避冲动,因此算进账。", "aka": [], "evolution": "", "vs": [{"term": "被迫的专注", "diff": "两者表面上都是集中精力,区别在于有没有“压制想逃开的冲动”这层内耗:有,就是支出;没有,就是进账。"}], "chapters": ["c03"]}, {"term": "被迫的专注", "def": "为完成外部要求而强撑的集中状态,需要不断压制逃避冲动,属于支出。", "aka": [], "evolution": "", "vs": [], "chapters": ["c03"]}, {"term": "注意力记账", "def": "每天用一分钟回顾当天哪些事在消耗、哪些事在恢复注意力,并留意余额走向的做法。", "aka": [], "evolution": "", "vs": [], "chapters": ["c04"]}], "critique": [{"type": "gap", "text": "“整块时间能恢复注意力”只有一位设计师的个人经验支撑,作者自己也承认算不上证明;这根支柱目前更像假说。", "targets": ["P2", "c03-k4"]}, {"type": "gap", "text": "47 人访谈只说明加班期普遍出现厌倦,无法区分“注意力透支”和其他解释(例如睡眠不足、失去掌控感)。", "targets": ["c02-k5", "P1"]}, {"type": "assumption", "text": "全书默认注意力可以像钱一样被计量和加减。如果恢复与消耗并不在同一个“账户”上,记账的比喻就可能误导。", "targets": ["thesis"]}, {"type": "scope", "text": "方法只适用于对自己的时间有一定支配权的人;作者在第二、三章各承认了一次这个边界。", "targets": ["P3", "c03-k5", "c04-k4"]}, {"type": "strength", "text": "对“热爱就不会厌倦”的反驳抓住了一个对方难以解释的现象:最投入的人往往最先垮掉。", "targets": ["c02-k7"]}], "questions": [{"level": "recall", "q": "作者认为厌倦是原因还是结果?是什么的结果?", "a": "是结果:注意力账户长期只出不进、见底之后,大脑发出的警报。", "claims": ["c02-k1"]}, {"level": "recall", "q": "作者访谈的数据是什么?它支持哪个论断?", "a": "47 位程序员中 39 位在高强度加班期出现过什么都不想碰的状态;用来支持“厌倦是透支的结果”。", "claims": ["c02-k5"]}, {"level": "recall", "q": "“热爱可以战胜疲劳”是作者的观点吗?", "a": "不是。这是作者引述并反驳的流行说法;他指出它解释不了最投入的人为何最先垮掉。", "claims": ["c02-k6", "c02-k7"]}, {"level": "explain", "q": "为什么作者说厌倦“不分对象”这一点对流行解释不利?", "a": "如果厌倦源于不热爱,它应该只针对不喜欢的事;但作者连喜欢的下棋也不想碰,说明问题出在共用的资源(注意力)上。", "claims": ["c02-k3", "c02-k4"]}, {"level": "explain", "q": "专注做事为什么有时是支出、有时是进账?", "a": "取决于是否需要压制逃避冲动。被迫的专注要压制,压制本身消耗注意力;自发的专注没有这层内耗,反而恢复。", "claims": ["c03-k2"]}, {"level": "explain", "q": "记账这个方法分别依赖前两章的哪个结论?", "a": "依赖第一章“厌倦是迟到的警报”(所以需要提前监测),以及第二章“整块时间是进账”(所以发现余额下降后知道该补什么)。", "claims": ["P3", "c04-k2", "c04-k3"]}, {"level": "apply", "q": "公司规定每天上午九点到十一点为“无会议时段”,但这段时间必须用来赶排期内的任务。按作者的模型,这能恢复注意力吗?", "a": "不能指望。作者明确说整块时间的前提是自己能决定做什么;被指派任务占满的整块时间只是变相加班。", "claims": ["c03-k5"]}, {"level": "apply", "q": "你已经连续四天觉得“余额在降”,但还没有厌倦感。按书里的做法应该怎么办?", "a": "不要等厌倦出现。连续三天下降就该主动安排一段可自主支配、不被打断的整块时间。", "claims": ["c04-k3"]}, {"level": "evaluate", "q": "全书三根支柱中,哪一根的证据最弱?弱在哪里?", "a": "“自主的整块时间是进账”:只有一个设计师的个案,作者也承认算不上证明;没有任何对照或数据。", "claims": ["P2", "c03-k4"]}, {"level": "evaluate", "q": "作者在什么情况下承认自己的方法不管用?", "a": "两处:整块时间若不能自主支配就无效;工作要求长期超出任何人负荷时,个人调节只能延缓,该改变的是工作。", "claims": ["c03-k5", "c04-k4"]}], "takeaways": ["感到厌倦时,先问“最近的收支如何”,而不是“我是不是不够热爱”。", "每天留一段自己说了算、不被打断的时间;被指派任务填满的不算。", "每天一分钟记账,连续三天余额下降就提前干预。"], "thesis_claims": [], "aside": []}, "chapters": [{"id": "c01", "title": "(开头部分)", "chars": 38, "skip": true, "why": "正文开始前的零散内容(封面/版权/目录)"}, {"id": "c02", "title": "第一章 透支", "chars": 390, "skip": false, "priority": "must", "why": "全书的模型都在这一章,不读它后面两章无从理解。", "role": "提出全书的解释模型:把厌倦重新解释为注意力透支的结果,并反驳“不够热爱”的流行说法。", "summary": "作者从自己加班后连爱好也提不起劲的经历出发,指出厌倦并不挑对象,因此不可能源于对某件事不够喜欢。他提出账户模型:注意力只出不进就会见底,大脑随后把所有费神的事都标成讨厌。厌倦因此是结果和警报,而不是原因。", "claims": [{"id": "c02-k1", "kind": "claim", "weight": "core", "text": "对工作的厌倦是注意力被透支之后的结果和警报,而不是态度不端正造成的。", "quote": "厌倦不是原因,而是结果", "ev": "", "pos": 0.67, "pillars": ["P1"]}, {"id": "c02-k2", "kind": "reason", "weight": "core", "text": "注意力像一个账户:被打断和强迫集中都是支出,长期加班使账户只出不进。", "quote": "注意力是一种会被花光的资源", "ev": "", "pos": 0.33, "pillars": ["P1"]}, {"id": "c02-k3", "kind": "reason", "weight": "support", "text": "账户耗尽后,大脑为了自保会把一切需要投入注意力的事都判定为讨厌,所以厌倦不分对象。", "quote": "用最省力的方式保护自己", "ev": "", "pos": 0.67, "pillars": ["P1"]}, {"id": "c02-k4", "kind": "evidence", "weight": "support", "text": "作者连续加班三个月后,连一向喜欢的下棋也不想碰,说明厌倦并不只针对不喜欢的事。", "quote": "包括我一向喜欢的下棋", "ev": "anecdote", "pos": 0.0, "pillars": ["P1"]}, {"id": "c02-k5", "kind": "evidence", "weight": "support", "text": "作者访谈的 47 位程序员中,有 39 位在高强度加班期出现过对什么都提不起劲的状态。", "quote": "四十七位程序员里,有三十九位", "ev": "data", "pos": 0.67, "pillars": ["P1"]}, {"id": "c02-k6", "kind": "counter", "weight": "support", "text": "流行的看法认为厌倦源于不够热爱,真正热爱工作的人不会因为劳累而厌倦。", "quote": "热爱可以战胜疲劳", "ev": "", "pos": 1.0, "pillars": ["P1"]}, {"id": "c02-k7", "kind": "claim", "weight": "support", "text": "“热爱就不会厌倦”无法解释最投入的人为何常常最先垮掉;按透支模型,投入越深消耗越快。", "quote": "最投入的人往往最先垮掉", "ev": "", "pos": 1.0, "pillars": ["P1"]}], "concepts": ["透支模型"], "skipped": []}, {"id": "c03", "title": "第二章 进账", "chars": 344, "skip": false, "priority": "must", "why": "两种专注的区分是全书最反直觉、也最容易误解的地方。", "role": "补全模型的另一半:说明注意力的“进账”从哪里来,为后面的方法提供依据。", "summary": "作者认为除了睡眠,不受打扰的整块时间是被低估的恢复来源。理由是专注分两种:被迫的专注要压制逃避冲动,属于消耗;自发的专注没有这层内耗,反而让人恢复。一位设计师的做法被用作例证,作者同时承认它只是个案,并且以对时间有选择权为前提。", "claims": [{"id": "c03-k1", "kind": "claim", "weight": "core", "text": "不被打断的整块时间是注意力的重要进账来源,而且被严重低估。", "quote": "不被打断的整块时间", "ev": "", "pos": 0.0, "pillars": ["P1", "P2"]}, {"id": "c03-k2", "kind": "reason", "weight": "core", "text": "专注分两种:被迫的专注因为要压制逃避冲动而消耗注意力,自发的专注没有内耗,做完反而更有精神。", "quote": "压制本身就是支出", "ev": "", "pos": 0.33, "pillars": ["P1", "P2"]}, {"id": "c03-k3", "kind": "reason", "weight": "detail", "text": "进入自发的专注大约需要 20 分钟,中途一被打断就要从头再来,所以时间必须是整块的。", "quote": "大约二十分钟才能进入", "ev": "", "pos": 0.33, "pillars": ["P1", "P2"]}, {"id": "c03-k4", "kind": "evidence", "weight": "support", "text": "一位设计师每天清晨留出两小时只做自选的事,半年后下午开会时的烦躁明显减少;作者承认这只是个人经验。", "quote": "这只是一个人的经验,算不上证明", "ev": "anecdote", "pos": 0.67, "pillars": ["P1", "P2"]}, {"id": "c03-k5", "kind": "caveat", "weight": "support", "text": "整块时间有效的前提是自己能决定这段时间做什么;若仍被指派的任务占满,它只是变相加班。", "quote": "换了个形式的加班", "ev": "", "pos": 1.0, "pillars": ["P1", "P2"]}], "concepts": ["自发的专注", "被迫的专注"], "skipped": []}, {"id": "c04", "title": "第三章 记账", "chars": 227, "skip": false, "priority": "skim", "why": "方法本身很简单,看导读即可;结尾关于适用边界的一段值得读原文。", "role": "把前两章的模型落成一个可操作的做法,并划定它的适用边界。", "summary": "作者提出每天花一分钟给注意力记账,回顾当天的消耗与恢复。它的价值在于把警报提前:厌倦出现时已经太晚,而余额连续走低时就可以先安排整块时间。作者也说明,当工作要求本身超出常人承受范围时,个人调节只能拖延问题。", "claims": [{"id": "c04-k1", "kind": "method", "weight": "core", "text": "每天结束时用一分钟给注意力记账:回看哪些事在消耗、哪些事在恢复,以及余额的升降。", "quote": "给注意力记账", "ev": "", "pos": 0.0, "pillars": ["P3"]}, {"id": "c04-k2", "kind": "reason", "weight": "core", "text": "记账的作用是把警报提前:厌倦出现时账户早已见底,而余额的变化能在此之前被看到。", "quote": "厌倦是迟到的信号", "ev": "", "pos": 0.5, "pillars": ["P3"]}, {"id": "c04-k3", "kind": "method", "weight": "support", "text": "一旦余额接连三天走低,就该提前给自己排出一段不受打扰的整块时间,别拖到彻底厌倦才行动。", "quote": "连续三天余额下降", "ev": "", "pos": 0.5, "pillars": ["P3"]}, {"id": "c04-k4", "kind": "caveat", "weight": "support", "text": "当工作强度长期高到谁都扛不住时,靠个人调节只能拖延问题,真正该调整的是工作本身。", "quote": "需要改变的是工作,而不是你自己", "ev": "", "pos": 1.0, "pillars": ["P3"]}], "concepts": [], "skipped": []}], "links": [{"from": "c02-k2", "to": "c02-k1", "type": "supports", "note": ""}, {"from": "c02-k3", "to": "c02-k1", "type": "supports", "note": ""}, {"from": "c02-k2", "to": "c02-k3", "type": "causes", "note": ""}, {"from": "c02-k4", "to": "c02-k3", "type": "supports", "note": ""}, {"from": "c02-k5", "to": "c02-k1", "type": "supports", "note": ""}, {"from": "c02-k7", "to": "c02-k6", "type": "rebuts", "note": ""}, {"from": "c02-k7", "to": "c02-k1", "type": "supports", "note": ""}, {"from": "c03-k2", "to": "c03-k1", "type": "supports", "note": ""}, {"from": "c03-k3", "to": "c03-k2", "type": "refines", "note": ""}, {"from": "c03-k4", "to": "c03-k1", "type": "supports", "note": ""}, {"from": "c03-k5", "to": "c03-k1", "type": "limits", "note": ""}, {"from": "c03-k1", "to": "c02-k2", "type": "refines", "note": ""}, {"from": "c04-k2", "to": "c04-k1", "type": "supports", "note": ""}, {"from": "c04-k3", "to": "c04-k1", "type": "refines", "note": ""}, {"from": "c04-k4", "to": "c04-k1", "type": "limits", "note": ""}, {"from": "c04-k1", "to": "c02-k1", "type": "applies", "note": ""}, {"from": "c04-k3", "to": "c03-k1", "type": "requires", "note": ""}, {"from": "c04-k2", "to": "c02-k1", "type": "requires", "note": "只有接受“厌倦是迟到的结果”,提前记账才有必要。"}]};
+const L=D.labels,B=D.book,CH=D.chapters.filter(c=>!c.skip);
+const C={},CHM={};D.chapters.forEach(ch=>{CHM[ch.id]=ch;(ch.claims||[]).forEach(c=>{c.ch=ch.id;C[c.id]=c})});
+const P={};B.pillars.forEach(p=>P[p.id]=p);
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const chShort=id=>{const t=CHM[id]?.title||id;return t.length>14?t.slice(0,13)+'…':t};
+const kindPill=c=>`<span class="pill k-${c.kind}">${esc(L.kind[c.kind]||c.kind)}${c.ev?' · '+esc(L.ev[c.ev]||c.ev):''}</span>`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('bg:'+D.meta.title+':'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('bg:'+D.meta.title+':'+k,JSON.stringify(v))}catch(e){}}};
+
+// 关系:对每个节点,"下级"是支撑/解释它的东西
+const kids={},ups={};
+const REL_DOWN={supports:'支持它',causes:'原因',refines:'细化',limits:'限定它',applies:'做法',requires:'前提',rebuts:'反驳了'};
+const REL_UP={supports:'支持',causes:'导致',refines:'细化了',limits:'限定了',applies:'落实',requires:'是其前提',rebuts:'被其反驳'};
+D.links.forEach(l=>{
+  const [parent,child]=(l.type==='requires'||l.type==='rebuts')?[l.from,l.to]:[l.to,l.from];
+  (kids[parent]=kids[parent]||[]).push({id:child,type:l.type,note:l.note});
+  (ups[child]=ups[child]||[]).push({id:parent,type:l.type,note:l.note});
+});
+
+const TABS=[['overview','速览','5 分钟'],['argument','论证','骨架'],['graph','关系图','结构'],['chapters','逐章',''],['concepts','概念',''],['critique','审视',''],['quiz','自测','']];
+$('#title').textContent='《'+D.meta.title+'》导读';
+$('#by').textContent=[D.meta.author,'原书约 '+Math.round(D.meta.chars/1000)/10+' 万字'].filter(Boolean).join(' · ');
+$('#nav').innerHTML=TABS.map(([id,t,s])=>`<button data-tab="${id}">${t}${s?`<small>${s}</small>`:''}</button>`).join('');
+$('#main').innerHTML=TABS.map(([id])=>`<section id="s-${id}"></section>`).join('')+'<section id="s-search"></section>';
+function show(tab){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));if(tab!=='search'){location.hash=tab;window.scrollTo(0,0)}if(tab==='graph')renderGraph();else document.body.classList.remove('gfull')}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){$('#search').value='';show(b.dataset.tab)}};
+
+// ---------- 速览 ----------
+function renderOverview(){
+  const maxc=Math.max(...CH.map(c=>c.chars));
+  const pcards=B.pillars.map(p=>{
+    const ev=Object.entries(p.evidence);
+    return `<div class="card pcard"><h3><span class="pid">${p.id}</span>${esc(p.title)}</h3><p>${esc(p.statement)}</p>
+    <p class="sm mut">↳ ${esc(p.how)}</p>
+    ${p.depends_on.length?`<p class="sm mut">前提:${p.depends_on.map(d=>`<span class="pid">${d}</span>${esc(P[d]?.title||'')}`).join(' ')}</p>`:''}
+    <div class="chips sm"><span class="mut" style="background:none;padding-left:0">证据构成</span>${ev.length?ev.map(([k,v])=>`<span>${esc(L.ev[k]||k)} × ${v}</span>`).join(''):'<span class="none">笔记中没有直接证据</span>'}</div>
+    <p class="sm"><span class="lk" onclick="gotoPillar('${p.id}')">看它的论证 →</span></p></div>`}).join('');
+  const rows=D.chapters.map(ch=>ch.skip?'':`<tr><td><span class="lk" onclick="gotoChapter('${ch.id}')">${esc(ch.title)}</span><div class="bar" title="${ch.chars} 字"><i style="width:${Math.round(ch.chars/maxc*100)}%"></i></div></td>
+    <td><span class="pr pr-${ch.priority}">${esc(L.priority[ch.priority]||'')}</span></td>
+    <td class="dots hidem">${B.pillars.map(p=>`<span class="dot ${p.chapters.includes(ch.id)?'on':''}" title="${esc(p.title)}">${p.id.slice(1)}</span>`).join('')}</td>
+    <td>${esc(ch.role)}<div class="sm mut">${esc(ch.why)}</div></td></tr>`).join('');
+  $('#s-overview').innerHTML=`
+  <div class="card"><div class="lead">这本书要回答的问题</div><div class="q">${esc(B.question)}</div></div>
+  <div class="card"><div class="lead">核心论点</div><div class="thesis">${esc(B.thesis)}</div><p style="margin:10px 0 0">${esc(B.abstract)}</p>${B.book_type?`<p class="sm mut" style="margin:6px 0 0">类型:${esc(B.book_type)}</p>`:''}</div>
+  <h2>论点靠什么撑起来 <small>${B.pillars.length} 根支柱;"证据构成"统计的是每根支柱背后的证据类型</small></h2>
+  <div class="grid">${pcards}</div>
+  <h2>全书结构与读法 <small>圆点 = 该章为哪根支柱提供了论证</small></h2>
+  <div class="card" style="padding:6px 10px"><table><tr><th>章</th><th>建议</th><th class="hidem">支柱</th><th>它在全书中的作用 / 建议理由</th></tr>${rows}</table></div>
+  ${B.takeaways.length?`<h2>读完可以带走的</h2><div class="card"><ul style="margin:0;padding-left:20px">${B.takeaways.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  <h2>怎么用这份导读</h2>
+  <div class="card sm"><b>没读过原书</b>:先看本页,再到「论证」逐层展开,最后去「审视」看哪里该打折扣。&nbsp; <b>正在读原书</b>:读每章前后看「逐章」,对照主干有没有抓住。&nbsp; <b>读完了</b>:直接做「自测」,答不出的题会带你回到对应论证。<br>
+  每条内容都可以点开:里面的「定位」是一小段原文,在你的电子书里搜索它就能找到出处。</div>`;
+}
+
+// ---------- 论证树 ----------
+let treeDepth=store.get('depth','core');
+function nodeHTML(id,rel,seen,depth){
+  const c=C[id];if(!c)return'';
+  const again=seen.has(id);const s2=new Set(seen);s2.add(id);
+  let ks=again?[]:(kids[id]||[]);
+  if(treeDepth==='core')ks=ks.filter(k=>C[k.id]&&C[k.id].weight!=='detail');
+  const order={claim:0,reason:1,method:2,evidence:3,caveat:4,counter:5};
+  ks=[...ks].sort((a,b)=>(order[C[a.id]?.kind]??9)-(order[C[b.id]?.kind]??9));
+  const closed=depth>=(treeDepth==='all'?9:1)&&ks.length;
+  return `<li class="node w-${c.weight} ${closed?'closed':''}" data-id="${id}"><div class="nrow"><span class="tw">${ks.length?(closed?'▸':'▾'):''}</span>${rel?`<span class="rel">${rel}</span>`:''}
+  <span class="ntext">${kindPill(c)}${esc(c.text)}<span class="chtag">${esc(chShort(c.ch))}${again?' · 上文已出现':''}</span></span></div>
+  ${ks.length?`<ul>${ks.map(k=>nodeHTML(k.id,REL_DOWN[k.type],s2,depth+1)).join('')}</ul>`:''}</li>`;
+}
+function desc(id,seen=new Set()){(kids[id]||[]).forEach(k=>{if(!seen.has(k.id)){seen.add(k.id);desc(k.id,seen)}});return seen}
+function topClaims(p){const out=[];p.claims.forEach(id=>{if(!out.some(o=>desc(o).has(id)))out.push(id)});return out.filter(id=>!out.some(o=>o!==id&&desc(o).has(id)))}
+function renderArgument(){
+  const inPillar=new Set(Object.values(C).filter(c=>c.pillars.length).map(c=>c.id));
+  const tc=B.thesis_claims||[],asideIds=new Set((B.aside||[]).flatMap(a=>a.claims));
+  const loose=Object.values(C).filter(c=>c.weight==='core'&&c.kind!=='counter'&&!c.pillars.length&&!tc.includes(c.id)&&!asideIds.has(c.id));
+  const pil=B.pillars.map(p=>`<li class="node root" data-pillar="${p.id}" id="pil-${p.id}"><div class="nrow"><span class="tw">▾</span><span class="ntext"><span class="pid">${p.id}</span><b>${esc(p.title)}</b>:${esc(p.statement)}
+    ${p.depends_on.length?`<span class="chtag">以 ${p.depends_on.join('、')} 为前提</span>`:''}</span></div>
+    <ul>${topClaims(p).map(id=>nodeHTML(id,'',new Set(),0)).join('')}</ul></li>`).join('');
+  $('#s-argument').innerHTML=`
+  <div class="card"><div class="lead">核心论点</div><div class="thesis" style="font-size:19px">${esc(B.thesis)}</div>
+  ${tc.length?`<div class="sm mut" style="margin-top:10px">作者自己在书中这样表述(点开看出处):</div>${tc.map(id=>C[id]?`<div class="claim" data-claim="${id}">${kindPill(C[id])}${esc(C[id].text)} <span class="chtag">${esc(chShort(C[id].ch))}</span></div>`:'').join('')}`:''}</div>
+  <div class="tools">展开到 <span class="seg"><button data-d="pillar">支柱</button><button data-d="core">主干+支撑</button><button data-d="all">全部细节</button></span>
+  <span class="hint">每个支柱下面是撑起它的各章主干;再往下是各主干的理由、证据、限定和被反驳的对手观点。点任意一条看出处与关联。</span></div>
+  <div class="tree"><ul>${pil}</ul></div>
+  ${loose.length?`<h2>没有归入支柱的主干 <small>各章里重要、但不直接承担全书论证的内容</small></h2><div class="tree"><ul>${loose.map(c=>nodeHTML(c.id,'',new Set(),1)).join('')}</ul></div>`:''}
+  ${(B.aside||[]).filter(a=>a.claims.length).map(a=>`<h2>论证之外 <small>${esc(a.why)}</small></h2><div class="tree"><ul>${a.claims.map(id=>nodeHTML(id,'',new Set(),1)).join('')}</ul></div>`).join('')}
+  <p class="sm mut" style="margin-top:18px">图例:${Object.keys(L.kind).map(k=>`<span class="pill k-${k}">${L.kind[k]}</span>`).join('')} 其中「对手观点」是作者引述并<b>反对</b>的说法,不是作者的主张。</p>`;
+  $$('#s-argument .seg button').forEach(b=>{b.classList.toggle('on',b.dataset.d===treeDepth);b.onclick=()=>{treeDepth=b.dataset.d;store.set('depth',treeDepth);renderArgument()}});
+  if(treeDepth==='pillar')$$('#s-argument .root').forEach(n=>{n.classList.add('closed');$('.tw',n).textContent='▸'});
+}
+document.addEventListener('click',e=>{
+  const tw=e.target.closest('.tw');
+  if(tw&&tw.textContent.trim()){const n=tw.closest('.node');n.classList.toggle('closed');tw.textContent=n.classList.contains('closed')?'▸':'▾';return}
+  const row=e.target.closest('.nrow');
+  if(row){const n=row.closest('.node');if(n.dataset.id)openClaim(n.dataset.id);else if(n.dataset.pillar){n.classList.toggle('closed');$('.tw',n).textContent=n.classList.contains('closed')?'▸':'▾'}return}
+  const cl=e.target.closest('[data-claim]');if(cl){openClaim(cl.dataset.claim);return}
+  if(!e.target.closest('#drawer'))closeDrawer();
+});
+function gotoPillar(id){show('argument');if(treeDepth==='pillar'){treeDepth='core';renderArgument()}const el=$('#pil-'+id);if(el){el.classList.remove('closed');el.scrollIntoView({block:'start'});window.scrollBy(0,-110)}}
+
+// ---------- 抽屉 ----------
+function posText(p){if(p==null)return'';return p<.2?'本章开头':p<.4?'本章前段':p<.6?'本章中段':p<.8?'本章后段':'本章结尾'}
+function openClaim(id){
+  const c=C[id];if(!c)return;
+  const rel=(arr,map)=>arr.map(k=>C[k.id]?`<div class="rl" data-claim="${k.id}"><span class="mut sm">${map[k.type]||''}</span> ${kindPill(C[k.id])}${esc(C[k.id].text)} <span class="chtag">${esc(chShort(C[k.id].ch))}</span>${k.note?`<div class="sm mut">${esc(k.note)}</div>`:''}</div>`:'').join('');
+  const crit=B.critique.filter(x=>(x.targets||[]).some(t=>t===id||c.pillars.includes(t)));
+  const qs=B.questions.filter(x=>(x.claims||[]).includes(id));
+  $('#dbody').innerHTML=`<div>${kindPill(c)}<span class="pill mut">${esc(L.weight[c.weight]||'')}</span>${c.pillars.map(p=>`<span class="pid">${p}</span>`).join('')}</div>
+  <div class="big">${esc(c.text)}</div>
+  ${c.kind==='counter'?'<div class="notice">这是作者引述并<b>反对</b>的观点,不是作者的主张。</div>':''}
+  <h4>出处</h4><div class="sm"><span class="lk" onclick="gotoChapter('${c.ch}')">${esc(CHM[c.ch].title)}</span> · ${posText(c.pos)}</div>
+  <div class="quote">定位:「${esc(c.quote)}」<div class="sm">在你的书里搜索这段文字即可找到原文。</div></div>
+  ${(kids[id]||[]).length?`<h4>它的依据与展开</h4>${rel(kids[id],REL_DOWN)}`:''}
+  ${(ups[id]||[]).length?`<h4>它所服务的</h4>${rel(ups[id],REL_UP)}`:''}
+  ${crit.length?`<h4>审视(导读的分析)</h4>${crit.map(x=>`<div class="rl" onclick="show('critique')"><span class="pill mut">${esc(L.crit[x.type])}</span>${esc(x.text)}</div>`).join('')}`:''}
+  ${qs.length?`<h4>相关自测题</h4>${qs.map(x=>`<div class="rl" onclick="show('quiz')">${esc(x.q)}</div>`).join('')}`:''}`;
+  $('#drawer').classList.add('on');
+}
+function closeDrawer(){$('#drawer').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#drawer').classList.contains('on'))closeDrawer();else if(gFull){gFull=false;gScale=null;renderGraph()}}});
+
+// ---------- 逐章 ----------
+let curCh=CH[0]?.id,chLevel=store.get('chLevel','support');
+function renderChapters(){
+  const ch=CHM[curCh];
+  const side=D.chapters.map(c=>c.skip?`<div class="skipd" title="${esc(c.why||'')}">${esc(chShort(c.id))}<span>未纳入</span></div>`:
+    `<div class="${c.id===curCh?'on':''}" onclick="gotoChapter('${c.id}')"><span>${esc(c.title)}</span></div>`).join('');
+  const lv={core:['core'],support:['core','support'],all:['core','support','detail']}[chLevel];
+  const cl=ch.claims.filter(c=>lv.includes(c.weight));
+  const cps=B.concepts.filter(cp=>ch.concepts.includes(cp.term)||(cp.aka||[]).some(a=>ch.concepts.includes(a)));
+  $('#s-chapters').innerHTML=`<div class="two"><div class="side">${side}</div><div>
+  <h2 style="margin-top:0">${esc(ch.title)} <span class="pr pr-${ch.priority}">${esc(L.priority[ch.priority]||'')}</span></h2>
+  <div class="card"><div class="lead">这一章在全书里的作用</div><div style="font-weight:600">${esc(ch.role)}</div><p style="margin:8px 0 0">${esc(ch.summary)}</p>
+  ${ch.why?`<p class="sm mut" style="margin:8px 0 0">读法建议:${esc(ch.why)}</p>`:''}
+  ${cps.length?`<p class="sm" style="margin:8px 0 0"><span class="mut">本章概念:</span>${cps.map(cp=>`<span class="lk" onclick="gotoConcept('${esc(cp.term)}')">${esc(cp.term)}</span>`).join('、')}</p>`:''}</div>
+  <div class="tools">显示 <span class="seg"><button data-l="core">只看主干</button><button data-l="support">主干+支撑</button><button data-l="all">全部</button></span><span class="hint">按书中出现顺序;共 ${ch.claims.length} 条</span></div>
+  <div class="card" style="padding:8px">${cl.map(c=>`<div class="claim w-${c.weight}" data-claim="${c.id}">${kindPill(c)}${esc(c.text)} <span class="loc">${c.pillars.map(p=>`<span class="pid">${p}</span>`).join('')}</span></div>`).join('')}</div>
+  ${ch.skipped.length?`<p class="sm mut">本章未做笔记的部分:${ch.skipped.map(esc).join(';')}</p>`:''}
+  </div></div>`;
+  $$('#s-chapters .seg button').forEach(b=>{b.classList.toggle('on',b.dataset.l===chLevel);b.onclick=()=>{chLevel=b.dataset.l;store.set('chLevel',chLevel);renderChapters()}});
+}
+function gotoChapter(id){curCh=id;renderChapters();closeDrawer();show('chapters')}
+
+// ---------- 概念 ----------
+function renderConcepts(){
+  $('#s-concepts').innerHTML=`<p class="hint">作者赋予了特定含义的术语。读不懂一本书,常常是因为用日常含义去理解了作者的专门用语。</p><div class="grid">`+
+  B.concepts.map(cp=>`<div class="card" id="cp-${esc(cp.term)}"><div class="cterm">${esc(cp.term)}${(cp.aka||[]).length?` <span class="sm mut">又称 ${cp.aka.map(esc).join('、')}</span>`:''}</div>
+  <div>${esc(cp.def)}</div>
+  ${cp.evolution?`<div class="vs"><b>含义的演变</b>:${esc(cp.evolution)}</div>`:''}
+  ${(cp.vs||[]).map(v=>`<div class="vs"><b>别和「${esc(v.term)}」混淆</b>:${esc(v.diff)}</div>`).join('')}
+  <div class="sm mut" style="margin-top:6px">出现于:${cp.chapters.map(c=>`<span class="lk" onclick="gotoChapter('${c}')">${esc(chShort(c))}</span>`).join('、')}</div></div>`).join('')+'</div>';
+}
+function gotoConcept(t){show('concepts');const el=document.getElementById('cp-'+t);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1600)}}
+
+// ---------- 审视 ----------
+function tgt(t){if(t==='thesis')return'<span class="pid">核心论点</span>';if(P[t])return`<span class="lk" onclick="gotoPillar('${t}')"><span class="pid">${t}</span>${esc(P[t].title)}</span>`;if(C[t])return`<span class="lk" data-claim="${t}">「${esc(C[t].text.slice(0,26))}…」</span>`;return esc(t)}
+function renderCritique(){
+  const order=['gap','assumption','objection','scope','strength'];
+  $('#s-critique').innerHTML=`<div class="notice"><b>这一页不是作者的观点。</b>它是导读(AI)对这本书论证质量的分析,帮你决定哪些结论可以直接采信、哪些需要打折扣。它本身也可能有错——请把它当作提问清单,而不是定论。</div>`+
+  order.filter(t=>B.critique.some(c=>c.type===t)).map(t=>`<h2>${esc(L.crit[t])}</h2>`+B.critique.filter(c=>c.type===t).map(c=>`<div class="card"><div>${esc(c.text)}</div><div class="sm mut" style="margin-top:6px">针对:${(c.targets||[]).map(tgt).join(' ')}</div></div>`).join('')).join('')+
+  `<h2>作者自己承认的限定 <small>来自原书</small></h2><div class="card" style="padding:8px">${Object.values(C).filter(c=>c.kind==='caveat').map(c=>`<div class="claim" data-claim="${c.id}">${kindPill(c)}${esc(c.text)} <span class="chtag">${esc(chShort(c.ch))}</span></div>`).join('')||'<div class="sm mut" style="padding:6px">笔记中没有记录到作者的自我限定。</div>'}</div>`;
+}
+
+// ---------- 自测 ----------
+let quizOnly=false;
+function renderQuiz(){
+  const st=store.get('quiz',{});
+  const known=B.questions.filter((q,i)=>st[i]==='y').length;
+  const order=['recall','explain','apply','evaluate'];
+  $('#s-quiz').innerHTML=`<p class="hint">先在心里(或纸上)答,再点开对照。能用自己的话讲出来,才算读懂了。答不出就点「依据」回到对应论证。</p>
+  <div class="tools"><span class="prog">已掌握 ${known} / ${B.questions.length}</span><button class="${quizOnly?'on':''}" id="qonly">只看未掌握</button><button id="qreset">清空记录</button></div>`+
+  order.filter(lv=>B.questions.some(q=>q.level===lv)).map(lv=>`<h2>${esc(L.level[lv])} <small>${{recall:'书里说了什么',explain:'为什么这么说、各部分如何相连',apply:'换个情境还会用吗',evaluate:'这个论证站得住吗'}[lv]}</small></h2>`+
+    B.questions.map((q,i)=>q.level!==lv||(quizOnly&&st[i]==='y')?'':`<div class="card qa" data-q="${i}"><div><b>${esc(q.q)}</b></div><div class="try">点击查看参考答案</div>
+    <div class="ans">${esc(q.a)}<div class="sm mut" style="margin-top:6px">依据:${(q.claims||[]).map(tgt).join(' ')}</div>
+    <div class="rate">我答对了吗?<button class="y ${st[i]==='y'?'on':''}" data-r="y">掌握了</button><button class="n ${st[i]==='n'?'on':''}" data-r="n">还不行</button></div></div></div>`).join('')).join('');
+  $('#qonly').onclick=()=>{quizOnly=!quizOnly;renderQuiz()};
+  $('#qreset').onclick=()=>{store.set('quiz',{});renderQuiz()};
+  $$('#s-quiz .qa').forEach(el=>el.onclick=e=>{
+    const r=e.target.closest('[data-r]');
+    if(r){const s=store.get('quiz',{});s[el.dataset.q]=r.dataset.r;store.set('quiz',s);renderQuiz();return}
+    if(e.target.closest('.lk'))return;el.classList.toggle('open')});
+}
+
+// ---------- 关系图 ----------
+// 两种视图:「全书结构」(论点→支柱→章节,章节之间的跨章关系)和「论证展开」(命题之间有类型的关系,分层排版,不用力导向)。
+const ORD={};let _o=0;D.chapters.forEach(ch=>(ch.claims||[]).forEach(c=>ORD[c.id]=_o++));
+const GCNT={};Object.values(C).forEach(c=>c.pillars.forEach(p=>{GCNT[p+'|'+c.ch]=(GCNT[p+'|'+c.ch]||0)+1}));
+const CHI={};CH.forEach((c,i)=>CHI[c.id]=i);
+const XL={};D.links.forEach(l=>{const a=C[l.from],b=C[l.to];if(a&&b&&a.ch!==b.ch){const k=[a.ch,b.ch].sort((x,y)=>CHI[x]-CHI[y]).join('|');(XL[k]=XL[k]||[]).push(l)}});
+const LK=Object.keys(L.link);
+let gFull=false,gv=store.get('gv','map'),gScope='all',gW='core',gGhost=true,gScale=null,gSel=null,gM=null;
+const GW=236,GH=64,GCOL=64,GROW=14;
+
+function layoutDAG(ids,edges,ordOf,hOf){
+  const adj={},par={};ids.forEach(i=>{adj[i]=[];par[i]=[]});
+  const ok=edges.filter(e=>e.p!==e.c&&adj[e.p]&&par[e.c]);
+  ok.forEach(e=>adj[e.p].push(e.c));
+  const hasIn=new Set(ok.map(e=>e.c)),order=[...ids].sort((a,b)=>ordOf(a)-ordOf(b)),st={},back=new Set();
+  const dfs=u=>{st[u]=1;for(const v of adj[u]){if(st[v]===1)back.add(u+'\u0001'+v);else if(!st[v])dfs(v)}st[u]=2};
+  order.filter(i=>!hasIn.has(i)).forEach(i=>{if(!st[i])dfs(i)});order.forEach(i=>{if(!st[i])dfs(i)});
+  const dag=ok.filter(e=>!back.has(e.p+'\u0001'+e.c));dag.forEach(e=>par[e.c].push(e.p));
+  const layer={},lay=u=>{if(layer[u]!=null)return layer[u];layer[u]=0;let m=0;for(const p of par[u])m=Math.max(m,lay(p)+1);return layer[u]=m};
+  ids.forEach(lay);
+  const cols=[];ids.forEach(i=>(cols[layer[i]]=cols[layer[i]]||[]).push(i));
+  cols.forEach(c=>c.sort((a,b)=>ordOf(a)-ordOf(b)));
+  const chl={};ids.forEach(i=>chl[i]=[]);dag.forEach(e=>chl[e.p].push(e.c));
+  const pos={},setPos=()=>cols.forEach(c=>c.forEach((i,j)=>pos[i]=j));setPos();
+  const bar=(i,rel)=>rel[i].length?rel[i].reduce((s,x)=>s+pos[x],0)/rel[i].length:pos[i];
+  for(let it=0;it<3;it++){
+    for(let k=1;k<cols.length;k++){cols[k].sort((a,b)=>bar(a,par)-bar(b,par)||ordOf(a)-ordOf(b));setPos()}
+    for(let k=cols.length-2;k>=0;k--){cols[k].sort((a,b)=>bar(a,chl)-bar(b,chl)||ordOf(a)-ordOf(b));setPos()}
+  }
+  const y={},cy={};let H=0;
+  cols.forEach(c=>{let cur=0;c.forEach(i=>{const h=hOf(i),w=par[i].length?par[i].reduce((s,p)=>s+cy[p],0)/par[i].length:null;
+    const top=w==null?cur:Math.max(cur,w-h/2);y[i]=top;cy[i]=top+h/2;cur=top+h+GROW;H=Math.max(H,top+h)})});
+  const ext=cols.map(c=>[Math.min(...c.map(i=>y[i])),Math.max(...c.map(i=>y[i]+hOf(i)))]),HH=Math.max(...ext.map(([t,b])=>b-t));
+  cols.forEach((c,k)=>{const sh=(HH-(ext[k][1]-ext[k][0]))/2-ext[k][0];c.forEach(i=>{y[i]+=sh})});   // 每一列相对整体垂直居中
+  return {layer,y,H:HH,W:cols.length*(GW+GCOL)-GCOL};
+}
+
+function flowModel(){
+  const okW={core:['core'],support:['core','support'],all:['core','support','detail']}[gW];
+  const pass=id=>C[id]&&okW.includes(C[id].weight);
+  const vn={},vedges=[],vord={};let scope;
+  if(gScope==='all'||P[gScope]){
+    const ps=gScope==='all'?B.pillars:[P[gScope]],pset=new Set(ps.map(p=>p.id));
+    // 全书也包括直接表述论点、题外话和未归属支柱的命题;它们不应被暗中筛掉。
+    scope=new Set(Object.values(C).filter(c=>pass(c.id)&&(gScope==='all'||c.pillars.some(x=>pset.has(x)))).map(c=>c.id));
+    if(gScope==='all')vn['@thesis']={kind:'thesis',text:B.thesis},vord['@thesis']=-1000;
+    ps.forEach((p,i)=>{vn['@'+p.id]={kind:'pillar',pid:p.id,text:p.title,sub:p.statement,dep:p.depends_on};vord['@'+p.id]=-500+i;
+      if(gScope==='all')vedges.push({p:'@thesis',c:'@'+p.id})});
+  }else scope=new Set((CHM[gScope]?.claims||[]).filter(c=>pass(c.id)).map(c=>c.id));
+  const ghosts=new Set();
+  if(gGhost)D.links.forEach(l=>{const a=scope.has(l.from),b=scope.has(l.to);if(a!==b){const o=a?l.to:l.from;if(pass(o))ghosts.add(o)}});
+  const ids=[...Object.keys(vn),...scope,...ghosts],has=new Set(ids);
+  const rel=D.links.filter(l=>has.has(l.from)&&has.has(l.to)).map(l=>{const dn=l.type==='requires'||l.type==='rebuts';return {p:dn?l.from:l.to,c:dn?l.to:l.from,from:l.from,to:l.to,type:l.type,note:l.note}});
+  const hasPar=new Set(rel.map(e=>e.c));
+  // 支柱 → 撑起它的命题:书里为每根支柱登记了依据命题,一律连上;其余没有上级的命题也挂到所属支柱,免得悬空
+  const vseen=new Set();const addV=(pid,id)=>{const k=pid+'|'+id;if(vn['@'+pid]&&scope.has(id)&&!vseen.has(k)){vseen.add(k);vedges.push({p:'@'+pid,c:id,basis:true})}};
+  Object.values(vn).forEach(v=>{if(v.kind==='pillar')(P[v.pid].claims||[]).forEach(id=>addV(v.pid,id))});
+  scope.forEach(id=>{if(!hasPar.has(id))C[id].pillars.forEach(pid=>addV(pid,id))});
+  const edges=[...vedges,...rel];
+  const hOf=i=>vn[i]?(vn[i].kind==='thesis'?150:118):GH,ordOf=i=>vn[i]?vord[i]:ORD[i];
+  const lo=layoutDAG(ids,edges,ordOf,hOf);
+  return {ids,vn,edges,scope,ghosts,lo,hOf,W:lo.W,H:lo.H};
+}
+
+function drawEdges(){
+  const m=gM;
+  m.eel.forEach(({e,p,t})=>{
+    if(e.same){const A=m.pos[e.from],Q=m.pos[e.to],ya=A.y+A.h/2,yb=Q.y+Q.h/2,d=34+Math.min(90,Math.abs(yb-ya)*.2);
+      p.setAttribute('d',`M${A.x},${ya} C${A.x-d},${ya} ${Q.x-d},${yb} ${Q.x},${yb}`);p.setAttribute('marker-end','url(#ar-requires)');
+      t.setAttribute('x',(A.x+Q.x)/2-d*.75);t.setAttribute('y',(ya+yb)/2+4);return}
+    let a=e.p,b=e.c;if(m.pos[a].x>m.pos[b].x)[a,b]=[b,a];
+    const A=m.pos[a],Q=m.pos[b],x1=A.x+GW,y1=A.y+A.h/2,x2=Q.x,y2=Q.y+Q.h/2,dx=Math.max(30,Math.abs(x2-x1)*.5);
+    p.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+    if(e.type){p.removeAttribute('marker-start');p.removeAttribute('marker-end');p.setAttribute(e.to===b?'marker-end':'marker-start',`url(#ar-${e.type})`);
+      t.setAttribute('x',(x1+x2)/2);t.setAttribute('y',(y1+y2)/2+4)}
+  });
+}
+function renderFlow(){
+  const m=gM=flowModel();
+  if(!m.ids.length){$('#gin').innerHTML='';$('#ginfo').innerHTML='这个范围里没有符合条件的命题。';return}
+  m.pos={};m.ids.forEach(i=>m.pos[i]={x:m.lo.layer[i]*(GW+GCOL),y:m.lo.y[i],h:m.hOf(i)});
+  let nodes='',paths='',labels='';
+  m.ids.forEach(id=>{const b=m.pos[id],v=m.vn[id];
+    if(v){nodes+=`<div class="gn vr ${v.kind==='pillar'?'pk':''}" data-nid="${esc(id)}" style="left:${b.x}px;top:${b.y}px;width:${GW}px;height:${b.h}px"><div class="gt" style="-webkit-line-clamp:${v.kind==='thesis'?7:5}">${v.kind==='pillar'?`<span class="pid">${v.pid}</span>`:'<span class="kt" style="color:var(--acc)">核心论点</span>'}<b>${v.kind==='pillar'?esc(v.text):''}</b>${v.kind==='pillar'?'<br>':''}${esc(v.kind==='pillar'?v.sub:v.text)}${v.dep&&v.dep.length?`<br><span class="loc">前提:${v.dep.join('、')}</span>`:''}</div></div>`;return}
+    const c=C[id];
+    nodes+=`<div class="gn k-${c.kind} w-${c.weight} ${m.ghosts.has(id)?'ghost':''}" data-nid="${id}" data-claim="${id}" title="${esc(c.text)}(${esc(CHM[c.ch].title)})" style="left:${b.x}px;top:${b.y}px;width:${GW}px;height:${b.h}px"><div class="gt"><span class="kt">${esc(L.kind[c.kind]||'')}</span>${esc(c.text)}</div></div>`});
+  m.edges.forEach((e,k)=>{
+    if(!e.type){paths+=`<path class="ge ge-virtual" data-k="${k}" data-a="${esc(e.p)}" data-b="${esc(e.c)}"/>`;return}
+    paths+=`<path class="ge ge-${e.type}" data-k="${k}" data-a="${esc(e.from)}" data-b="${esc(e.to)}"/>`;
+    labels+=`<text class="gl" data-k="${k}" data-a="${esc(e.from)}" data-b="${esc(e.to)}">${esc(L.link[e.type])}</text>`});
+  const defs=LK.map(t=>`<marker id="ar-${t}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--lk-${t})"/></marker>`).join('');
+  $('#gin').innerHTML=`<svg width="${m.W}" height="${m.H}"><defs>${defs}</defs>${paths}${labels}</svg>${nodes}`;
+  m.eel=m.edges.map((e,k)=>({e,p:$(`#gin path[data-k="${k}"]`),t:$(`#gin text[data-k="${k}"]`)}));
+  drawEdges();gSize(m.W,m.H);
+  const nl=m.edges.filter(e=>e.type).length;
+  $('#ginfo').innerHTML=`显示 ${m.scope.size} 条命题${m.ghosts.size?`(另有 ${m.ghosts.size} 条范围外的邻居,虚线淡显)`:''}、${nl} 条关系。<b>滚轮缩放 · 拖动空白处平移 · 拖动命题调整位置 · 双击空白处适应窗口</b>。点一条命题:高亮它的上下游并标出关系名,同时打开出处。箭头方向 = 关系的方向,「A —支持→ B」读作 A 支持 B。`;
+  gSelect(gSel&&m.pos[gSel]?gSel:null);
+}
+function gSelect(id){
+  gSel=id;const nb=new Set(id?[id]:[]);
+  $$('#gin .ge,#gin .gl').forEach(e=>{const on=!!id&&(e.dataset.a===id||e.dataset.b===id);if(on){nb.add(e.dataset.a);nb.add(e.dataset.b)}e.classList.toggle('hl',on);e.classList.toggle('dim',!!id&&!on)});
+  $$('#gin [data-nid]').forEach(n=>{n.classList.toggle('sel',n.dataset.nid===id);n.classList.toggle('dim',!!id&&!nb.has(n.dataset.nid))});
+}
+
+// ----- 全书结构 -----
+function renderMap(){
+  const avail=Math.max(560,$('#gwrap').clientWidth-24),N=CH.length,m=B.pillars.length;
+  const W=Math.max(avail,N*100+16),slot=(W-16)/N,cw=Math.min(150,slot-8),slotP=(W-16)/m,pw=Math.min(290,slotP-14);
+  const topW=Math.min(760,W-16),topX=(W-topW)/2,TOPH=84,PY=156,PH=108,CY=340,CHH=90,AY=CY+CHH;
+  const cxC=i=>8+i*slot+slot/2,cxP=i=>8+i*slotP+slotP/2;
+  let html=`<div class="gtop" style="left:${topX}px;top:8px;width:${topW}px;height:${TOPH}px"><span class="kt" style="color:var(--acc);font-size:12px">核心论点</span><div class="gt" style="-webkit-line-clamp:3">${esc(B.thesis)}</div></div>`;
+  let svg='';
+  B.pillars.forEach((p,i)=>{
+    const ev=Object.entries(p.evidence).map(([k,v])=>`${L.ev[k]||k}×${v}`).join('、')||'无直接证据';
+    html+=`<div class="gp" data-pid="${p.id}" style="left:${cxP(i)-pw/2}px;top:${PY}px;width:${pw}px;height:${PH}px"><div><span class="pid">${p.id}</span><b>${esc(p.title)}</b></div><div class="gt sm">${esc(p.statement)}</div><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(ev)}">证据:${esc(ev)}</div></div>`;
+    svg+=`<path class="ge ge-virtual" d="M${W/2},${8+TOPH} C${W/2},${PY-30} ${cxP(i)},${PY-34} ${cxP(i)},${PY}"/>`;
+    p.depends_on.forEach(d=>{const j=B.pillars.findIndex(q=>q.id===d);if(j<0)return;const s=i>j?1:-1,xa=cxP(j)+14*s,xb=cxP(i)-14*s,c=22+8*Math.abs(i-j);
+      svg+=`<path class="ge ge-requires gdep" marker-end="url(#ar-requires)" style="stroke-width:1.6;opacity:.6" d="M${xb},${PY} C${xb},${PY-c} ${xa},${PY-c} ${xa},${PY}" data-a="${d}" data-b="${p.id}"/>`})});
+  CH.forEach((ch,i)=>{html+=`<div class="gc" data-cid="${ch.id}" title="${esc(ch.title)}" style="left:${cxC(i)-cw/2}px;top:${CY}px;width:${cw}px;height:${CHH}px"><div class="gt">${esc(ch.title)}</div><div style="margin-top:3px"><span class="pr pr-${ch.priority}">${esc(L.priority[ch.priority]||'')}</span></div></div>`});
+  B.pillars.forEach((p,i)=>CH.forEach((ch,j)=>{const n=GCNT[p.id+'|'+ch.id];if(!n)return;
+    svg+=`<path class="gmapedge" stroke-width="${(1.2+Math.min(5,n/2)).toFixed(1)}" d="M${cxP(i)},${PY+PH} C${cxP(i)},${PY+PH+50} ${cxC(j)},${CY-50} ${cxC(j)},${CY}" data-p="${p.id}" data-c="${ch.id}"><title>${esc(p.title)} ← ${esc(ch.title)}:${n} 条命题</title></path>`}));
+  let maxD=0;
+  Object.entries(XL).forEach(([k,ls])=>{const [a,b]=k.split('|'),xa=cxC(CHI[a]),xb=cxC(CHI[b]),dep=18+Math.min(110,(xb-xa)*.16);maxD=Math.max(maxD,dep);
+    const d=`M${xa},${AY} Q${(xa+xb)/2},${AY+2*dep} ${xb},${AY}`,sw=(1.2+Math.min(5,ls.length*.8)).toFixed(1);
+    svg+=`<path class="garc" stroke-width="${sw}" d="${d}" data-c1="${a}" data-c2="${b}"/><path d="${d}" fill="none" stroke="transparent" stroke-width="14" style="pointer-events:stroke;cursor:pointer" data-arc="${k}"/>`;
+    if(ls.length>1)svg+=`<text class="gl hl" x="${(xa+xb)/2}" y="${AY+dep+4}" data-c1="${a}" data-c2="${b}">${ls.length}</text>`});
+  const H=AY+maxD*1.1+46;
+  const defs=`<marker id="ar-requires" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--lk-requires)"/></marker>`;
+  $('#gin').innerHTML=`<svg width="${W}" height="${H}"><defs>${defs}</defs>${svg}</svg>${html}`;
+  gSize(W,H);
+  const nx=Object.keys(XL).length;
+  gInfoDefault=`<b>滚轮缩放 · 拖动平移 · 双击空白处适应窗口</b>。点一根支柱:突出它的前提关系,并看它的论证落在哪几章;点一章:看它给哪些支柱供了论证;点下方的弧线:看这两章之间具体是哪些命题在互相支撑(共 ${nx} 对)。`;
+  mapSelect(gSel&&/^[pca]:/.test(gSel)?gSel:null);
+}
+let gInfoDefault='';
+function mapSelect(sel){
+  gSel=sel;const kind=sel?sel[0]:null,id=sel?sel.slice(2):null,pOn=new Set(),cOn=new Set();
+  if(kind==='p'){pOn.add(id);CH.forEach(ch=>{if(GCNT[id+'|'+ch.id])cOn.add(ch.id)})}
+  if(kind==='c'){cOn.add(id);B.pillars.forEach(p=>{if(GCNT[p.id+'|'+id])pOn.add(p.id)})}
+  if(kind==='a'){id.split('|').forEach(x=>cOn.add(x))}
+  const dim=(el,on)=>el.classList.toggle('dim',!!kind&&!on);
+  $$('#gin .gp').forEach(e=>{e.classList.toggle('sel',kind==='p'&&e.dataset.pid===id);dim(e,pOn.has(e.dataset.pid))});
+  $$('#gin .gc').forEach(e=>{e.classList.toggle('sel',(kind==='c'&&e.dataset.cid===id));dim(e,cOn.has(e.dataset.cid))});
+  $$('#gin .gmapedge').forEach(e=>{const on=(kind==='p'&&e.dataset.p===id)||(kind==='c'&&e.dataset.c===id);e.classList.toggle('hl',on);e.style.opacity=kind&&!on?.08:''});
+  $$('#gin .garc,#gin text.gl').forEach(e=>{const a=e.dataset.c1,b=e.dataset.c2,on=(kind==='c'&&(a===id||b===id))||(kind==='a'&&id===a+'|'+b);e.classList.toggle('hl',on&&e.tagName==='path'||e.tagName==='text'&&(!kind||on));e.style.opacity=kind&&!on?.08:''});
+  $$('#gin .gdep').forEach(e=>{const on=kind==='p'&&(e.dataset.a===id||e.dataset.b===id);e.style.opacity=!kind?.6:on?1:.08;e.style.strokeWidth=on?2.4:1.6});
+  const info=$('#ginfo');
+  if(kind==='p'){const p=P[id];info.innerHTML=`<span class="pid">${p.id}</span><b>${esc(p.title)}</b>:${esc(p.statement)}<div class="mut" style="margin-top:4px">${p.depends_on.length?`以 ${p.depends_on.join('、')} 为前提。`:''}${esc(p.how)}</div><div style="margin-top:6px"><span class="lk" onclick="gGoFlow('${p.id}')">展开这根支柱的命题关系 →</span> &nbsp; <span class="lk" onclick="gotoPillar('${p.id}')">看它的论证树 →</span></div>`}
+  else if(kind==='c'){const ch=CHM[id];info.innerHTML=`<b>${esc(ch.title)}</b> <span class="pr pr-${ch.priority}">${esc(L.priority[ch.priority]||'')}</span><div class="mut">${esc(ch.role)}</div><div style="margin-top:6px"><span class="lk" onclick="gGoFlow('${id}')">展开本章的命题关系 →</span> &nbsp; <span class="lk" onclick="gotoChapter('${id}')">看逐章笔记 →</span></div>`}
+  else if(kind==='a'){const [a,b]=id.split('|'),tx=i=>`<span class="lk" data-claim="${i}">${esc(C[i].text)}</span>`;
+    info.innerHTML=`<b>${esc(CHM[a].title)}</b> ⇄ <b>${esc(CHM[b].title)}</b>:${XL[id].length} 条关系`+XL[id].map(l=>`<div class="rl" style="cursor:default">${tx(l.from)}<div class="sm" style="color:var(--lk-${l.type});font-weight:600;padding:1px 0">—${esc(L.link[l.type])}→</div>${tx(l.to)}${l.note?`<div class="sm mut">${esc(l.note)}</div>`:''}</div>`).join('')}
+  else info.innerHTML=gInfoDefault;
+}
+
+// ----- 公共:缩放、平移、骨架 -----
+let gW0=0,gH0=0,gX=0,gY=0;
+function gFit(){const w=$('#gwrap'),cw=w.clientWidth,ch=w.clientHeight;gScale=Math.max(.2,Math.min(1,(cw-40)/gW0,(ch-40)/gH0));gX=(cw-gW0*gScale)/2;gY=(ch-gH0*gScale)/2}
+function gSize(W,H){gW0=W;gH0=H;if(gScale==null)gFit();gApply()}
+function gApply(){$('#gin').style.transform=`translate(${gX}px,${gY}px) scale(${gScale})`;$('#gz').textContent=Math.round(gScale*100)+'%'}
+function gZoomAt(f,px,py){const ns=Math.min(2.5,Math.max(.15,gScale*f)),r=ns/gScale;gX=px-(px-gX)*r;gY=py-(py-gY)*r;gScale=ns;gApply()}
+function gGoFlow(scope){gv='flow';gScope=scope;gW=(scope==='all')?'core':'support';gScale=null;gSel=null;store.set('gv',gv);renderGraph()}
+function renderGraph(){
+  const flow=gv==='flow';
+  const sopts=`<option value="all">全书(thesis → 支柱 → 命题)</option><optgroup label="按支柱">${B.pillars.map(p=>`<option value="${p.id}">${p.id} ${esc(p.title)}</option>`).join('')}</optgroup><optgroup label="按章节">${CH.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</optgroup>`;
+  $('#s-graph').innerHTML=`<div class="gpanel ${gFull?'full':''}" id="gpanel"><div class="tools"><span class="seg"><button data-gv="map">全书结构</button><button data-gv="flow">论证展开</button></span>
+  ${flow?`范围 <select id="gscope">${sopts}</select> 显示 <span class="seg"><button data-gw="core">只看主干</button><button data-gw="support">主干+支撑</button><button data-gw="all">全部</button></span><button id="gghost" class="${gGhost?'on':''}" title="显示与范围内命题有关系、但在范围之外的命题(虚线淡显)">显示范围外的邻居</button>`:''}
+  <span style="margin-left:auto"><button id="gzm">−</button> <span id="gz" class="mut" style="display:inline-block;width:42px;text-align:center"></span> <button id="gzp">+</button> <button id="gzf">适应</button> <button id="gfs">${gFull?'退出全屏':'全屏'}</button></span></div>
+  ${flow?`<div class="lgd">${Object.keys(L.kind).map(k=>`<span class="pill k-${k}">${L.kind[k]}</span>`).join('')}<span>|</span><span><svg width="30" height="8"><line x1="1" y1="4" x2="29" y2="4" class="ge ge-virtual" style="opacity:1"/></svg>支柱 ← 撑起它的命题</span>${LK.map(t=>`<span><svg width="30" height="8"><line x1="1" y1="4" x2="29" y2="4" class="ge ge-${t}" style="opacity:1;stroke-width:2"/></svg>${esc(L.link[t])}</span>`).join('')}</div>`
+  :`<div class="lgd"><span>上:核心论点 → 支柱,支柱之间的<b style="color:var(--lk-requires)">琥珀色箭头</b> = 前提,箭头指向被依赖的支柱(P4 → P1 表示 P4 以 P1 为前提);下:章节(按书中顺序),章节下方的弧线 = 两章之间的论证关系,越粗条数越多</span><span class="mut">读完这张图,你应该能说出:论点靠哪几根支柱,每根支柱在哪几章里被论证</span></div>`}
+  <div class="gwrap" id="gwrap"><div class="gin" id="gin"></div></div><div class="card sm" id="ginfo" style="margin-top:10px"></div></div>`;
+  document.body.classList.toggle('gfull',gFull);
+  $$('#s-graph [data-gv]').forEach(b=>{b.classList.toggle('on',b.dataset.gv===gv);b.onclick=()=>{gv=b.dataset.gv;gScale=null;gSel=null;store.set('gv',gv);renderGraph()}});
+  if(flow){
+    $('#gscope').value=gScope;$('#gscope').onchange=e=>{gScope=e.target.value;gW=gScope==='all'?'core':'support';gScale=null;gSel=null;renderGraph()};
+    $$('#s-graph [data-gw]').forEach(b=>{b.classList.toggle('on',b.dataset.gw===gW);b.onclick=()=>{gW=b.dataset.gw;gScale=null;renderGraph()}});
+    $('#gghost').onclick=()=>{gGhost=!gGhost;gScale=null;renderGraph()};
+  }
+  const wrap=$('#gwrap'),mid=f=>gZoomAt(f,wrap.clientWidth/2,wrap.clientHeight/2);
+  $('#gzm').onclick=()=>mid(1/1.25);$('#gzp').onclick=()=>mid(1.25);
+  $('#gzf').onclick=()=>{gScale=null;gSize(gW0,gH0)};
+  $('#gfs').onclick=()=>{gFull=!gFull;gScale=null;renderGraph()};
+  wrap.onwheel=e=>{e.preventDefault();const r=wrap.getBoundingClientRect();gZoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)};
+  wrap.addEventListener('click',e=>{if(wrap._moved){wrap._moved=false;e.stopPropagation();e.preventDefault()}},true);
+  wrap.onclick=e=>{
+    if(flow){const n=e.target.closest('[data-nid]');gSelect(n?n.dataset.nid:null);return}
+    const a=e.target.closest('[data-arc]'),p=e.target.closest('[data-pid]'),c=e.target.closest('[data-cid]');
+    mapSelect(a?'a:'+a.dataset.arc:p?'p:'+p.dataset.pid:c?'c:'+c.dataset.cid:null)};
+  wrap.ondblclick=e=>{if(!e.target.closest('[data-nid],[data-pid],[data-cid],[data-arc]')){gScale=null;gSize(gW0,gH0)}};
+  wrap.onmousedown=e=>{
+    if(e.button)return;wrap._moved=false;
+    const nd=flow?e.target.closest('.gn'):null;
+    if(!flow&&e.target.closest('[data-pid],[data-cid],[data-arc]'))return;
+    const x=e.clientX,y=e.clientY,x0=gX,y0=gY,p0=nd?gM.pos[nd.dataset.nid]:null,ox=p0?p0.x:0,oy=p0?p0.y:0;
+    const mv=ev=>{const dx=ev.clientX-x,dy=ev.clientY-y;if(!wrap._moved&&Math.abs(dx)+Math.abs(dy)<=4)return;wrap._moved=true;
+      if(p0){p0.x=ox+dx/gScale;p0.y=oy+dy/gScale;nd.style.left=p0.x+'px';nd.style.top=p0.y+'px';drawEdges()}
+      else{wrap.classList.add('drag');gX=x0+dx;gY=y0+dy;gApply()}};
+    const up=()=>{wrap.classList.remove('drag');window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',up)};
+    window.addEventListener('mousemove',mv);window.addEventListener('mouseup',up)};
+  flow?renderFlow():renderMap();
+}
+let _rz;window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if($('#s-graph').classList.contains('on')){gScale=null;renderGraph()}},200)});
+
+// ---------- 搜索 ----------
+function hl(s,q){const i=s.toLowerCase().indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))}
+$('#search').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase();
+  if(!q){show(location.hash.slice(1)||'overview');return}
+  const cl=Object.values(C).filter(c=>(c.text+c.quote).toLowerCase().includes(q));
+  const cp=B.concepts.filter(c=>(c.term+c.def+(c.aka||[]).join('')).toLowerCase().includes(q));
+  $('#s-search').innerHTML=`<h2>概念 <small>${cp.length}</small></h2>${cp.map(c=>`<div class="card" style="cursor:pointer" onclick="gotoConcept('${esc(c.term)}')"><b>${hl(c.term,q)}</b>:${hl(c.def,q)}</div>`).join('')||'<p class="mut sm">无</p>'}
+  <h2>笔记 <small>${cl.length}</small></h2><div class="card" style="padding:8px">${cl.map(c=>`<div class="claim w-${c.weight}" data-claim="${c.id}">${kindPill(c)}${hl(c.text,q)} <span class="chtag">${esc(chShort(c.ch))}</span></div>`).join('')||'<p class="mut sm">无</p>'}</div>`;
+  document.body.classList.remove('gfull');$$('nav button').forEach(b=>b.classList.remove('on'));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s-search'));
+};
+
+// ---------- 页脚 ----------
+(function(){const s=D.meta.stats,a=s.audit||{};
+$('#foot').innerHTML=`<b>可靠性说明</b> · 这份导读由 AI 阅读全书后生成(${D.meta.generated})。共 ${s.claims} 条笔记、${s.concepts} 个概念,覆盖 ${s.chapters} 章;每条笔记都带原文锚点,并经程序核对"定位片段确实出现在所指段落"。`+
+(a.total?`另由独立核查逐条对照原文抽查了 ${a.total} 条:${a.ok} 条通过,${a.fixed} 条发现问题后已修正${a.open?`,<b>${a.open} 条尚未解决</b>`:''}。`:'<b>未做独立核查</b>,请对内容保持更多警惕。')+
+(s.warnings?`仍有 ${s.warnings} 条程序提示未处理。`:'')+
+`<br>全部内容是对原书的转述与分析,不含原文段落(用于定位的短片段合计约占原书 ${s.quote_pct}%)。转述难免有损,重要的判断请回到原书核对。`})();
+
+renderOverview();renderArgument();renderChapters();renderConcepts();renderCritique();renderQuiz();
+show((location.hash.slice(1)&&TABS.some(t=>t[0]===location.hash.slice(1)))?location.hash.slice(1):'overview');
+</script>
+</body>
+</html>
