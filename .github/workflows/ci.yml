@@ -44,4 +44,14 @@ jobs:
           cp -a "$fixture/." "$work/"
           python -B scripts/bg.py check --final -w "$work"
           python -B scripts/bg.py build -w "$work"
-          diff -ru "$fixture/guide" "$work/guide"
+          # Ignore only the display date; it depends on when the guide was built.
+          for f in "$work/guide/"*.html; do
+            expected="$fixture/guide/${f##*/}"
+            diff -u <(sed -E 's/("generated": ")[0-9]{4}-[0-9]{2}-[0-9]{2}"/\1<date>"/' "$expected") \
+                    <(sed -E 's/("generated": ")[0-9]{4}-[0-9]{2}-[0-9]{2}"/\1<date>"/' "$f")
+          done
+          for f in "$work/guide/"*.md; do
+            expected="$fixture/guide/${f##*/}"
+            diff -u <(sed -E 's/( · 导读生成于 )[0-9]{4}-[0-9]{2}-[0-9]{2}$/\1<date>/' "$expected") \
+                    <(sed -E 's/( · 导读生成于 )[0-9]{4}-[0-9]{2}-[0-9]{2}$/\1<date>/' "$f")
+          done
